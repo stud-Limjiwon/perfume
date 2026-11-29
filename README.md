@@ -13,20 +13,23 @@
 
 ## 현재 개발 상태
 
-현재는 **개발 환경 구축을 마치고 얼굴·눈·홍채 랜드마크 검출을 구현한 단계**입니다. 기본 실행은 랜드마크 표시이며 `--camera-only`로 웹캠만 실행할 수 있습니다.
+현재는 **웹 시험 서비스와 역할별 계정·서버 기록을 구현한 단계**입니다. 웹 실행은 `exam.py`이며 [웹 서비스 안내](docs/web_service.md)에 사용법과 검증 범위가 있습니다. 기본 실행은 랜드마크 표시이며 `--camera-only`로 웹캠만 실행할 수 있습니다.
 
 | 구분 | 상태 |
 | --- | --- |
 | 폴더 구조·가상환경·패키지 설치 | 완료 |
 | VS Code 인터프리터·디버깅·포맷팅 설정 | 작성 완료 |
 | 웹캠 입력·영상 표시·Q 종료·리소스 해제 코드 | 구현 완료 |
-| 패키지·프로젝트 import·검출·종료 처리 자동 테스트 | 53개 통과 (2026-11-17) |
+| 패키지·프로젝트 import·검출·종료 처리 자동 테스트 | 127개 통과 (2026-11-29) |
 | 실제 웹캠 장치 열기·640×480 프레임 수신 | 확인 완료 |
 | 실제 웹캠 랜드마크 추론·미검출 후 복귀 | 60프레임 처리, 33프레임에서 478개 랜드마크 검출 |
 | 실제 미리보기 영상 내용·Q 키 종료 | 최종 수동 확인 필요 |
 | 얼굴·눈·홍채 랜드마크 검출·표시 | 구현. [실행 및 모델 준비 안내](docs/landmarks.md) |
 | 이탈 판정 설정값(초안) | `config/settings.py`에 작성. 직접 촬영 데이터로 조정 예정 |
-| 동공 위치·5점 보정·이탈 판정·기록·경고 표시 | 모듈 구조와 TODO만 작성 |
+| 이탈 판정·체인값 기록·결과 목록 | 구현 (가짜 데이터 테스트로 검증) |
+| 웹 시험 화면·역할별 계정·혼자 연습 | 구현. 실제 브라우저 카메라 전체 흐름 확인은 별도 |
+| 서버 저장·HMAC 체인·단계별 검토 | 구현. 기록·키 저장 범위는 웹 안내 참고 |
+| 눈 감음 처리·판정 민감도 | 팀원 담당. 기존 알고리즘 유지 |
 
 영상과 데이터는 저장하지 않습니다. Google 공식 Face Landmarker 모델 파일을 준비하여 랜드마크 검출에 사용합니다. 데이터셋 다운로드, 눈 특징 계산, 보정 데이터 수집과 모델 학습은 아직 진행하지 않았습니다. 초기 환경 검증은 [환경 구축 보고서](docs/setup_report.md), 현재 검출 기능은 [랜드마크 안내](docs/landmarks.md)를 참고하세요.
 
@@ -56,7 +59,8 @@ C:\perfume
 ├── .vscode/
 │   ├── settings.json          # 인터프리터·포맷팅·테스트 설정
 │   └── launch.json            # main.py 디버깅 설정
-├── main.py                    # 웹캠 실행 진입점
+├── main.py                    # 랜드마크 미리보기 실행
+├── exam.py                    # 웹 서버 실행 (--desktop: 기존 Tkinter)
 ├── requirements.txt           # 필수 패키지 목록
 ├── requirements-lock.txt      # 재현용 전체 패키지 버전
 ├── README.md
@@ -74,7 +78,16 @@ C:\perfume
 │   ├── gaze_prediction.py
 │   ├── attention_detection.py
 │   ├── session_log.py
+│   ├── report.py
+│   ├── web_app.py             # 계정·시험·결과 API / WebSocket
+│   ├── web_runtime.py         # 브라우저 프레임과 기존 판정 연결
+│   ├── web_store.py           # 서버 DB·HMAC 체인
+│   ├── exam_app.py
 │   └── visualization.py
+├── web/                       # 브라우저 UI (HTML/CSS/JavaScript)
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
 ├── training/
 │   ├── __init__.py
 │   ├── baseline.py
@@ -98,7 +111,8 @@ C:\perfume
 └── docs/
     ├── setup_report.md
     ├── landmarks.md
-    └── detection_rules.md
+    ├── detection_rules.md
+    └── web_service.md
 ```
 
 빈 폴더는 `.gitkeep`으로 구조를 보존합니다. 가상환경은 팀원마다 로컬에서 생성합니다.
@@ -162,6 +176,33 @@ cd C:\perfume
 
 프로젝트 설정에는 가상환경 자동 활성화, 저장 시 Ruff 포맷팅, 루트 기준 import 경로가 포함되어 있습니다. F5로 `Python: Webcam Preview` 디버깅 설정을 실행할 수 있습니다. `.env`는 선택 사항이며, 일반 `main.py` 실행에서는 자동으로 읽지 않습니다.
 
+## 웹 시험 서비스 실행
+
+```powershell
+cd C:\perfume
+.\.venv\Scripts\python.exe -m pip install -r requirements-lock.txt
+.\.venv\Scripts\python.exe exam.py
+```
+
+브라우저에서 **http://127.0.0.1:8000**을 엽니다. 계정을 만들 때 응시자 또는 감독관 역할을 선택합니다.
+
+- 감독관: 시험 만들기 → 코드 공유 → 실시간 현황 또는 종료 후 결과 검토
+- 응시자: 코드로 참여하거나 혼자 연습 → 카메라 확인 → 5점 보정 → 집중 구역 미리보기 → 응시
+- 감독관의 상시 접속이나 패스워드 입력 없이도 자동 기록 모드로 진행합니다.
+- 정황 단계: 정상 / 관찰 / 검토 필요 / 높은 의심. 부정행위를 확정하거나 확률을 계산하는 값은 아닙니다.
+- 이벤트·HMAC 체인은 서버의 `logs/web/perfume.sqlite3`에 저장합니다. 영상은 저장하지 않습니다.
+- 브라우저의 카메라 영상을 서버로 전송하므로 연결 전 안내와 동의를 표시합니다.
+- 현재는 로컬 서비스로 구현·검증했으며 외부 배포는 하지 않았습니다.
+
+실행·계정·데이터 저장·키 관리·팀원 담당 범위는 [웹 서비스 안내](docs/web_service.md)를 참고하세요. 집중 구역 미리보기는 눈 안의 동공 위치 범위이며 화면 ROI와는 다릅니다.
+
+기존 Tkinter 화면은 다음 명령으로 유지합니다. 기존 기록은 `logs/sessions/`에 그대로 남으며 웹 DB에 자동으로 가져오지 않습니다.
+
+```powershell
+cd C:\perfume
+.\.venv\Scripts\python.exe exam.py --desktop
+```
+
 ## 웹캠 및 랜드마크 실행
 
 먼저 [랜드마크 안내의 모델 준비 절차](docs/landmarks.md)를 실행합니다. 모델은 Git에서 제외되므로 팀원마다 준비해야 합니다. 기본 실행은 얼굴·눈·홍채를 표시하며, 모델 없이 웹캠만 확인하려면 `main.py --camera-only`를 사용합니다.
@@ -209,11 +250,13 @@ cd C:\perfume
 | `config/settings.py` | 카메라·검출·이탈 판정 설정 | 구현 (판정 값은 초안) |
 | `src/camera.py` | 웹캠 입력·미리보기·종료·리소스 해제 | 구현 |
 | `src/landmarks.py` | 얼굴·눈·홍채 검출·표시·모델 해제 | 구현 |
-| `src/features.py` | 눈 안에서 동공 상대 위치 계산, OpenCV 방식 비교 | TODO |
-| `src/calibration.py` | 5점 보정으로 집중 구역 설정 | TODO |
-| `src/attention_detection.py` | 집중 구역·자리 이탈 판정, 부정행위 의심 표시 | TODO |
-| `src/session_log.py` | 이탈 기록 CSV와 SHA256 해시값 저장 | TODO |
-| `src/visualization.py` | 실시간 경고·FPS 표시, 종료 후 결과 요약 | TODO |
+| `src/features.py` | 눈 안에서 동공 상대 위치 계산 | 임시 구현 (MediaPipe). OpenCV 방식 비교 예정 |
+| `src/calibration.py` | 5점 보정으로 집중 구역 설정 | 임시 구현. 기준 근거 조정 예정 |
+| `src/attention_detection.py` | 집중 구역·자리 이탈 판정, 부정행위 의심 표시 | 구현 |
+| `src/session_log.py` | 패스워드 키·체인값 기록과 위·변조 검증 | 구현 |
+| `src/report.py` | 결과 화면 의심 정황 목록(빨강·노랑), 명령줄 조회 | 구현 |
+| `src/exam_app.py`, `exam.py` | 시험 감독 화면 1·보정·2·3 (Tkinter) | 구현 |
+| `src/visualization.py` | 종료 후 이탈 타임라인 그래프 | TODO |
 | `src/gaze_prediction.py` | [도전 목표] 화면 좌표 추정 | TODO |
 | `training/*.py` | [도전 목표] 좌표 추정 모델 학습·평가 | TODO |
 

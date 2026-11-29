@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#304ddd" />
+    <title>Perfume · 응시 기록과 검토</title>
+    <link rel="stylesheet" href="/assets/styles.css" />
+    <script src="/assets/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Perfume 홈"
+        ><span class="brand-mark">P</span>perfume<span class="brand-sub"
+          >EXAM WORKSPACE</span
+        ></a
+      >
+      <div class="identity" id="identity" hidden>
+        <span id="identity-name"></span
+        ><span class="badge" id="identity-role"></span
+        ><button class="quiet" id="logout">로그아웃</button>
+      </div>
+    </header>
+    <main>
+      <section id="auth-page" class="auth-layout">
+        <div class="auth-intro">
+          <span class="eyebrow">시험에 집중할 수 있도록</span>
+          <h1>필요한 순간만<br />살펴보는 응시 기록.</h1>
+          <p>
+            시선과 자리 이탈 정황을 시간순으로 기록합니다.<br />실시간 감독 없이
+            진행하고, 나중에 근거를 확인하세요.
+          </p>
+          <div class="intro-points">
+            <div>
+              <span>준비</span><strong>응시 전 개인 보정</strong>
+              <p>카메라를 확인하고 집중 구역을 설정합니다.</p>
+            </div>
+            <div>
+              <span>관찰</span><strong>관찰부터 검토까지</strong>
+              <p>이탈 정황을 단계와 이유로 구분합니다.</p>
+            </div>
+            <div>
+              <span>검증</span><strong>서버에 남는 기록</strong>
+              <p>이벤트와 검증용 체인을 함께 보관합니다.</p>
+            </div>
+          </div>
+          <p class="subtle">
+            판정 보조 도구입니다. 부정행위를 자동 확정하지 않습니다.
+          </p>
+        </div>
+        <div class="card auth-card">
+          <div class="tabs" role="tablist" aria-label="계정 메뉴">
+            <button id="login-tab" role="tab" aria-selected="true">
+              로그인</button
+            ><button id="register-tab" role="tab" aria-selected="false">
+              계정 만들기
+            </button>
+          </div>
+          <h2 id="auth-heading">다시 오셨군요</h2>
+          <p class="muted" id="auth-description">
+            사용 중인 계정으로 이어서 진행하세요.
+          </p>
+          <form id="auth-form">
+            <label
+              >아이디<input
+                id="username"
+                autocomplete="username"
+                required
+                minlength="3"
+                maxlength="40"
+                pattern="[a-zA-Z0-9_.-]+"
+                placeholder="영문, 숫자, _, ., -"
+            /></label>
+            <div id="registration-fields" hidden>
+              <label
+                >이름<input
+                  id="name"
+                  autocomplete="name"
+                  maxlength="60"
+                  placeholder="화면에 표시할 이름"
+              /></label>
+              <fieldset>
+                <legend>계정 역할</legend>
+                <div class="role-options">
+                  <label
+                    ><input
+                      type="radio"
+                      name="role"
+                      value="candidate"
+                      checked
+                    /><span
+                      >응시자<small>시험 참여 · 혼자 연습</small></span
+                    ></label
+                  ><label
+                    ><input type="radio" name="role" value="supervisor" /><span
+                      >감독관<small>시험 개설 · 기록 검토</small></span
+                    ></label
+                  >
+                </div>
+              </fieldset>
+            </div>
+            <label
+              >비밀번호<input
+                id="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                minlength="10"
+                maxlength="128"
+                placeholder="10자 이상"
+            /></label>
+            <p class="form-error" id="auth-error" role="alert"></p>
+            <button type="submit" class="primary full" id="auth-submit">
+              로그인
+            </button>
+          </form>
+          <p class="small muted">
+            감독관과 응시자의 조회 권한은 서버에서 구분됩니다.
+          </p>
+        </div>
+      </section>
+
+      <section id="dashboard" hidden>
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow" id="dashboard-eyebrow"
+              >응시자 워크스페이스</span
+            >
+            <h1 id="dashboard-title">나의 응시 공간</h1>
+            <p class="muted" id="dashboard-description">
+              참여 코드를 입력하거나 혼자 연습을 시작하세요.
+            </p>
+          </div>
+          <span class="server-note">이벤트는 서버에 보관 · 영상 저장 없음</span>
+        </div>
+        <div id="candidate-actions" class="action-grid">
+          <form id="join-form" class="card">
+            <span class="eyebrow">시험 참여</span>
+            <h2>전달받은 코드가 있나요?</h2>
+            <p class="muted">감독관이 접속해 있지 않아도 참여할 수 있습니다.</p>
+            <label
+              >참여 코드<input
+                id="join-code"
+                required
+                maxlength="20"
+                placeholder="8자리 참여 코드"
+                autocomplete="off" /></label
+            ><button class="primary" type="submit">카메라 확인으로 이동</button>
+          </form>
+          <form id="practice-form" class="card practice-card">
+            <span class="eyebrow">혼자 연습</span>
+            <h2>감독관 없이 시작하기</h2>
+            <p class="muted">개인 보정과 이탈 기록을 미리 경험해 보세요.</p>
+            <label
+              >연습 시간<select id="practice-minutes">
+                <option value="60">1분</option>
+                <option value="300" selected>5분</option>
+                <option value="600">10분</option>
+              </select></label
+            ><button type="submit" class="secondary">연습 준비</button>
+          </form>
+        </div>
+        <div id="supervisor-actions" hidden>
+          <form id="exam-form" class="card exam-form">
+            <div>
+              <span class="eyebrow">새 시험</span>
+              <h2>시험을 만들고 코드를 공유하세요</h2>
+            </div>
+            <label
+              >시험 이름<input
+                id="exam-title"
+                required
+                maxlength="100"
+                placeholder="예: 2학기 중간고사" /></label
+            ><label
+              >시험 시간 (분)<input
+                id="exam-minutes"
+                type="number"
+                min="1"
+                max="240"
+                value="30"
+                required /></label
+            ><label
+              >운영 방식<select id="exam-mode">
+                <option value="auto">자동 기록 · 사후 검토</option>
+                <option value="live">자동 기록 + 실시간 현황</option>
+              </select></label
+            ><button class="primary" type="submit">시험 만들기</button>
+          </form>
+          <p class="muted small">
+            두 방식 모두 감독관의 상시 접속 없이 진행됩니다. 실시간 방식은
+            현황을 함께 확인할 때 사용합니다.
+          </p>
+          <div id="exam-list" class="exam-grid"></div>
+        </div>
+        <div class="section-heading">
+          <div>
+            <h2 id="record-title">나의 응시 기록</h2>
+            <p class="muted small">
+              정황의 정도와 상세 근거를 함께 확인하세요.
+            </p>
+          </div>
+          <button id="refresh" class="quiet">새로고침</button>
+        </div>
+        <div class="card records">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>시험 / 응시자</th>
+                  <th>운영 방식</th>
+                  <th>진행 상태</th>
+                  <th>정황 단계</th>
+                  <th>응시 일시</th>
+                  <th><span class="sr-only">결과 열기</span></th>
+                </tr>
+              </thead>
+              <tbody id="attempt-list"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="no-attempts" hidden>
+            <div class="empty-icon">▤</div>
+            <h3>아직 응시 기록이 없습니다</h3>
+            <p class="muted">
+              시험에 참여하면 이곳에 기록과 검토 항목이 표시됩니다.
+            </p>
+          </div>
+        </div>
+        <div class="risk-legend">
+          <strong>정황 단계</strong><span class="badge normal">정상</span
+          ><span class="badge notice">관찰</span
+          ><span class="badge review">검토 필요</span
+          ><span class="badge high">높은 의심</span
+          ><span class="small muted"
+            >지속 시간과 누적 횟수 기준 · 부정행위 확정 아님</span
+          >
+        </div>
+      </section>
+
+      <section id="workspace" hidden>
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow" id="workspace-step">응시 준비</span>
+            <h1 id="workspace-title">카메라와 집중 구역 확인</h1>
+            <p class="muted" id="workspace-copy">
+              화면을 보는 동안의 눈 위치 범위를 개인별로 측정합니다.
+            </p>
+          </div>
+          <button id="leave-workspace" class="quiet">준비 취소</button>
+        </div>
+        <ol class="steps">
+          <li class="current" id="step-camera">카메라 확인</li>
+          <li id="step-calibration">5점 보정</li>
+          <li id="step-ready">집중 구역 확인</li>
+          <li id="step-exam">응시</li>
+        </ol>
+        <div class="workspace-grid">
+          <div class="card camera-card">
+            <div class="section-heading compact">
+              <h2>웹캠 미리보기</h2>
+              <span class="badge" id="tracking-state">연결 전</span>
+            </div>
+            <div class="video-wrap">
+              <video id="video" autoplay muted playsinline></video
+              ><canvas id="iris-overlay"></canvas>
+              <div id="camera-placeholder">
+                카메라를 연결하면 영상이 표시됩니다.
+              </div>
+            </div>
+            <p class="small muted">
+              얼굴과 양쪽 눈이 보이도록 앉고, 보정 중에는 고개를 고정하세요.
+            </p>
+            <label class="consent" id="camera-consent-label"
+              ><input type="checkbox" id="camera-consent" />카메라 영상을 판정을
+              위해 이 서버로 전송하는 데 동의합니다. 영상은 저장하지
+              않습니다.</label
+            ><button id="connect-camera" class="primary full">
+              카메라 연결하고 보정 시작
+            </button>
+          </div>
+          <div class="workspace-side">
+            <div class="card zone-card">
+              <div class="section-heading compact">
+                <h2>나의 집중 구역</h2>
+                <span class="badge" id="zone-state">보정 전</span>
+              </div>
+              <canvas
+                id="zone-canvas"
+                width="560"
+                height="320"
+                aria-label="보정된 동공 위치 범위와 현재 위치"
+              ></canvas>
+              <p class="small muted">
+                상자: 화면을 볼 때 측정한 동공 위치 범위<br />점: 현재 동공
+                위치. 화면의 실제 좌표와는 다릅니다.
+              </p>
+              <div class="zone-values" id="zone-values">
+                보정이 끝나면 가로·세로 범위를 확인할 수 있습니다.
+              </div>
+              <div class="button-row">
+                <button id="recalibrate" class="secondary" disabled>
+                  다시 보정</button
+                ><button id="start-exam" class="primary" disabled>
+                  이 구역으로 시작
+                </button>
+              </div>
+            </div>
+            <div class="card live-card">
+              <div class="section-heading compact">
+                <h2>현재 상태</h2>
+                <span id="live-level" class="badge normal">정상</span>
+              </div>
+              <div class="timer" id="remaining-time">--:--</div>
+              <div id="live-message" class="state-message">
+                카메라를 연결하고 안내에 따라 보정하세요.
+              </div>
+              <div class="metric-grid">
+                <div>
+                  <span>시선 이탈</span><strong id="gaze-count">0회</strong
+                  ><small id="gaze-time">누적 0.0초</small>
+                </div>
+                <div>
+                  <span>자리 이탈</span><strong id="seat-count">0회</strong
+                  ><small id="seat-time">누적 0.0초</small>
+                </div>
+              </div>
+              <p class="small muted">
+                관찰 정황을 기록합니다. 단계는 확률이나 최종 판정이 아닙니다.
+              </p>
+              <button id="finish-exam" class="danger full" hidden>
+                응시 종료하고 기록 보기
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-page" hidden>
+        <div class="page-heading">
+          <div>
+            <span class="eyebrow">응시 결과</span>
+            <h1 id="result-title">기록 상세</h1>
+            <p id="result-meta" class="muted"></p>
+          </div>
+          <div class="button-row">
+            <a id="export-record" class="button secondary">검증 기록 내려받기</a
+            ><button id="back-dashboard" class="primary">목록으로</button>
+          </div>
+        </div>
+        <div class="result-grid">
+          <div class="card">
+            <span class="eyebrow">정황 요약</span>
+            <h2 id="result-level"></h2>
+            <p class="muted" id="result-summary"></p>
+            <div class="risk-legend">
+              <span class="small muted"
+                >시험 당시의 기준으로 계산한 검토 보조 정보입니다.</span
+              >
+            </div>
+          </div>
+          <div class="card">
+            <span class="eyebrow">서버 기록 검증</span>
+            <h2 id="integrity-title"></h2>
+            <p id="integrity-detail" class="muted"></p>
+            <p class="small muted">
+              체인은 저장된 기록의 변경을 탐지합니다. 입력 영상의 진위나 실제
+              부정행위를 증명하지는 않습니다.
+            </p>
+          </div>
+        </div>
+        <div class="section-heading">
+          <h2>시간순 정황 기록</h2>
+          <span class="muted small">이탈 종류 · 지속 시간 · 검증 근거</span>
+        </div>
+        <div id="event-list"></div>
+        <details class="card chain-detail">
+          <summary>종료 체인값과 판정 기준</summary>
+          <pre id="chain-details"></pre>
+        </details>
+      </section>
+      <div id="global-message" class="toast" role="status" hidden></div>
+    </main>
+    <div id="calibration-overlay" hidden>
+      <div class="calibration-top">
+        <strong id="calibration-title">점 보정</strong
+        ><button id="cancel-calibration" class="secondary">보정 취소</button>
+      </div>
+      <div id="calibration-dot"><span></span></div>
+      <div class="calibration-bottom">
+        <h2>고개는 고정하고, 눈으로 점을 바라보세요</h2>
+        <p id="calibration-notice">유효한 눈 위치를 수집합니다.</p>
+        <progress id="calibration-progress" max="1" value="0"></progress>
+        <p class="small">눈 위치를 얻지 못하면 해당 점을 다시 측정합니다.</p>
+      </div>
+      <video id="calibration-video" autoplay muted playsinline></video>
+    </div>
+  </body>
+</html>
