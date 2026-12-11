@@ -2,8 +2,9 @@
 
 const $ = (id) => document.getElementById(id);
 const state = {
-  user: null,
-  register: false,
+  role: null, // "supervisor" | "candidate"
+  exam: null,
+  sharedPassword: null,
   attempt: null,
   stream: null,
   ws: null,
@@ -11,6 +12,7 @@ const state = {
   command: null,
   phase: null,
   frameTimer: null,
+  responseTimer: null,
   leaving: false,
 };
 const levelNames = {
@@ -19,15 +21,10 @@ const levelNames = {
   review: "검토 필요",
   high: "높은 의심",
 };
-const modeNames = {
-  auto: "자동 기록",
-  live: "실시간 현황",
-  practice: "혼자 연습",
-};
 const statusNames = {
   preparing: "준비 중",
   active: "응시 중",
-  finished: "종료",
+  finished: "제출",
   interrupted: "중단",
 };
 const captureCanvas = document.createElement("canvas");
@@ -60,245 +57,287 @@ function notify(message, error = false) {
   toastTimer = setTimeout(() => ($("global-message").hidden = true), 6500);
 }
 async function api(path, method = "GET", body) {
-  const response = await fetch(path, {
-    method,
-    credentials: "same-origin",
-    headers: body === undefined ? {} : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  const data = await response.json();
-  if (!response.ok) {
-    const message = Array.isArray(data.detail)
-      ? data.detail.map((item) => item.msg).join(" · ")
-      : data.detail;
-    throw new Error(message || "요청을 처리하지 못했습니다.");
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(path, {
+      signal: controller.signal,
+      method,
+      credentials: "same-origin",
+      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      const message = Array.isArray(data.detail)
+        ? data.detail.map((item) => item.msg).join(" · ")
+        : data.detail;
+      const error = new Error(message || "요청을 처리하지 못했습니다.");
+      error.status = response.status;
+      throw error;
+    }
+    return data;
+  } catch (error) {
+    if (error.name === "AbortError")
+      throw new Error(
+        "서버 응답이 지연됩니다. 네트워크와 서버 상태를 확인하세요.",
+      );
+    throw error;
+  } finally {
+    clearTimeout(timeout);
   }
-  return data;
 }
+
 function page(id) {
-  for (const name of ["auth-page", "dashboard", "workspace", "result-page"])
+  for (const name of [
+    "home-page",
+    "dashboard",
+    "workspace",
+    "done-page",
+    "result-page",
+  ])
     $(name).hidden = name !== id;
   $("calibration-overlay").hidden = true;
   window.scrollTo({ top: 0, behavior: "instant" });
 }
-function setAuthMode(register) {
-  state.register = register;
-  $("registration-fields").hidden = !register;
-  $("name").required = register;
-  $("login-tab").setAttribute("aria-selected", String(!register));
-  $("register-tab").setAttribute("aria-selected", String(register));
-  $("auth-heading").textContent = register
-    ? "함께 사용할 계정 만들기"
-    : "다시 오셨군요";
-  $("auth-description").textContent = register
-    ? "담당할 역할을 선택하세요. 각 역할의 기록은 분리됩니다."
-    : "사용 중인 계정으로 이어서 진행하세요.";
-  $("auth-submit").textContent = register ? "계정 만들고 시작" : "로그인";
-  $("password").autocomplete = register ? "new-password" : "current-password";
-  $("auth-error").textContent = "";
+function setIdentity(name, role) {
+  $("identity").hidden = !role;
+  $("identity-name").textContent = name || "";
+  $("identity-role").textContent = role || "";
 }
-$("login-tab").addEventListener("click", () => setAuthMode(false));
-$("register-tab").addEventListener("click", () => setAuthMode(true));
-$("auth-form").addEventListener("submit", async (event) => {
+
+// ── 처음 화면: 응시하기 / 감독하기 ─────────────────────────
+function showHome(panel = "choice") {
+  state.role = null;
+  setIdentity(null, null);
+  history.replaceState(null, "", "/");
+  page("home-page");
+  $("choice-panel").hidden = panel !== "choice";
+  $("join-form").hidden = panel !== "candidate";
+  $("supervisor-panel").hidden = panel !== "supervisor";
+  for (const id of ["join-error", "create-error", "enter-error"])
+    $(id).textContent = "";
+}
+$("choose-candidate").addEventListener("click", () => showHome("candidate"));
+$("choose-supervisor").addEventListener("click", () => showHome("supervisor"));
+document
+  .querySelectorAll("[data-back]")
+  .forEach((element) =>
+    element.addEventListener("click", () => showHome("choice")),
+  );
+function setSupervisorTab(create) {
+  $("create-form").hidden = !create;
+  $("enter-form").hidden = create;
+  $("create-tab").setAttribute("aria-selected", String(create));
+  $("enter-tab").setAttribute("aria-selected", String(!create));
+}
+$("create-tab").addEventListener("click", () => setSupervisorTab(true));
+$("enter-tab").addEventListener("click", () => setSupervisorTab(false));
+
+async function submitForm(event, errorId, action) {
   event.preventDefault();
-  $("auth-submit").disabled = true;
-  $("auth-error").textContent = "";
+  const submit = event.target.querySelector('[type="submit"]');
+  submit.disabled = true;
+  $(errorId).textContent = "";
   try {
-    const credentials = {
-      username: $("username").value.trim(),
-      password: $("password").value,
-    };
-    if (state.register)
-      await api("/api/auth/register", "POST", {
-        ...credentials,
-        name: $("name").value.trim(),
-        role: document.querySelector('input[name="role"]:checked').value,
-      });
-    state.user = await api("/api/auth/login", "POST", credentials);
-    $("password").value = "";
-    await showDashboard();
+    await action();
   } catch (error) {
-    $("auth-error").textContent = error.message;
+    $(errorId).textContent = error.message;
   } finally {
-    $("auth-submit").disabled = false;
+    submit.disabled = false;
   }
-});
+}
+$("join-form").addEventListener("submit", (event) =>
+  submitForm(event, "join-error", async () => {
+    const attempt = await api("/api/candidate/join", "POST", {
+      number: $("join-number").value.trim(),
+      password: $("join-password").value,
+      name: $("join-name").value.trim(),
+    });
+    $("join-password").value = "";
+    openWorkspace(attempt);
+  }),
+);
+$("create-form").addEventListener("submit", (event) =>
+  submitForm(event, "create-error", async () => {
+    const candidatePassword = $("exam-candidate-password").value;
+    const exam = await api("/api/exams", "POST", {
+      title: $("exam-title").value.trim(),
+      seconds: Number($("exam-minutes").value) * 60,
+      candidate_password: candidatePassword,
+      supervisor_password: $("exam-supervisor-password").value,
+    });
+    $("exam-supervisor-password").value = "";
+    $("exam-candidate-password").value = "";
+    state.sharedPassword = candidatePassword;
+    await showDashboard();
+    notify(`시험번호 ${exam.number}가 만들어졌습니다. 응시자에게 공유하세요.`);
+  }),
+);
+$("enter-form").addEventListener("submit", (event) =>
+  submitForm(event, "enter-error", async () => {
+    await api("/api/supervisor/login", "POST", {
+      number: $("enter-number").value.trim(),
+      password: $("enter-password").value,
+    });
+    $("enter-password").value = "";
+    state.sharedPassword = null;
+    await showDashboard();
+  }),
+);
 $("logout").addEventListener("click", async () => {
   if (
     state.stream &&
     !window.confirm(
-      "연결을 종료하고 로그아웃할까요? 진행 중인 응시는 중단으로 기록됩니다.",
+      "연결을 종료하고 나갈까요? 진행 중인 응시는 중단으로 기록됩니다.",
     )
   )
     return;
+  state.leaving = true;
   stopCamera();
   try {
-    await api("/api/auth/logout", "POST");
+    await api(
+      state.role === "supervisor"
+        ? "/api/supervisor/logout"
+        : "/api/candidate/logout",
+      "POST",
+    );
   } catch (error) {
     notify(error.message, true);
-    return;
   }
-  state.user = null;
-  $("identity").hidden = true;
-  page("auth-page");
+  state.sharedPassword = null;
+  showHome();
 });
+
+// ── 감독 화면 ─────────────────────────────────────────────
 async function showDashboard() {
+  state.role = "supervisor";
+  history.replaceState(null, "", "/#supervisor");
   page("dashboard");
-  $("identity").hidden = false;
-  $("identity-name").textContent = `${state.user.name} 님`;
-  const supervisor = state.user.role === "supervisor";
-  $("identity-role").textContent = supervisor ? "감독관" : "응시자";
-  $("dashboard-eyebrow").textContent = supervisor
-    ? "감독관 워크스페이스"
-    : "응시자 워크스페이스";
-  $("dashboard-title").textContent = supervisor
-    ? "시험과 응시 현황"
-    : "나의 응시 공간";
-  $("dashboard-description").textContent = supervisor
-    ? "시험을 개설하고, 검토할 정황이 있는 기록부터 살펴보세요."
-    : "참여 코드를 입력하거나 혼자 연습을 시작하세요.";
-  $("record-title").textContent = supervisor
-    ? "응시 현황과 검토 목록"
-    : "나의 응시 기록";
-  $("candidate-actions").hidden = supervisor;
-  $("supervisor-actions").hidden = !supervisor;
   await refreshDashboard();
 }
-async function refreshDashboard() {
-  const [attempts, exams] = await Promise.all([
-    api("/api/attempts"),
-    state.user.role === "supervisor" ? api("/api/exams") : Promise.resolve([]),
-  ]);
-  $("exam-list").replaceChildren();
-  for (const exam of exams) {
-    const card = node("article", null, "card");
-    card.append(
-      node("span", modeNames[exam.mode], "eyebrow"),
-      node("h3", exam.title),
-      node("span", exam.code, "exam-code"),
-    );
-    const footer = node("div", null, "exam-card-footer");
-    footer.append(
-      node(
-        "span",
-        `${Math.round(exam.seconds / 60)}분 · ${exam.accepting ? "접수 중" : "접수 종료"}`,
-        "small muted",
-      ),
-    );
-    const actions = node("div", null, "button-row");
-    actions.append(
-      button("코드 복사", async () => {
-        try {
-          await navigator.clipboard.writeText(exam.code);
-          notify("참여 코드를 복사했습니다.");
-        } catch {
-          notify(`참여 코드: ${exam.code}`);
-        }
+function isRisk(attempt) {
+  // 보정 단계에서 취소한 응시(시험 시작 전 종료)는 위험군에서 뺀다.
+  const startedThenCut =
+    attempt.status === "interrupted" &&
+    attempt.live?.note !== "시험 시작 전 종료";
+  return startedThenCut || ["review", "high"].includes(attempt.live?.level);
+}
+function departure(value) {
+  return value
+    ? `${value.count || 0}회 · ${((value.total_ms || 0) / 1000).toFixed(1)}초`
+    : "-";
+}
+function attemptRow(attempt) {
+  const row = node("tr");
+  const live = attempt.live || {};
+  const name = node("td");
+  name.append(node("strong", attempt.candidate_name));
+  const level = node("td");
+  level.append(badge(live.level));
+  row.append(
+    name,
+    node("td", statusNames[attempt.status] || attempt.status),
+    level,
+    node("td", departure(live.gaze)),
+    node("td", departure(live.seat)),
+    node(
+      "td",
+      new Date(attempt.created * 1000).toLocaleString("ko-KR", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
       }),
-    );
-    if (exam.accepting)
-      actions.append(
-        button("접수 종료", async () => {
-          if (
-            !window.confirm(
-              "신규 참여 접수를 종료할까요? 이미 진행 중인 응시는 계속됩니다.",
-            )
-          )
-            return;
-          try {
-            await api(`/api/exams/${exam.id}/close`, "POST");
-            await refreshDashboard();
-          } catch (error) {
-            notify(error.message, true);
-          }
-        }),
-      );
-    footer.append(actions);
-    card.append(footer);
-    $("exam-list").append(card);
-  }
-  $("attempt-list").replaceChildren();
-  $("no-attempts").hidden = attempts.length > 0;
+    ),
+  );
+  const action = node("td");
+  action.append(
+    button("기록 보기", () =>
+      showResult(attempt.id).catch((error) => notify(error.message, true)),
+    ),
+  );
+  row.append(action);
+  return row;
+}
+async function refreshDashboard() {
+  const { exam, attempts } = await api("/api/supervisor");
+  state.exam = exam;
+  setIdentity(`시험번호 ${exam.number}`, "감독관");
+  $("dashboard-title").textContent = exam.title;
+  $("exam-state").textContent = exam.accepting ? "시험 진행 중" : "시험 종료";
+  $("dashboard-description").textContent =
+    `${Math.round(exam.seconds / 60)}분 시험 · ${new Date(exam.created * 1000).toLocaleString("ko-KR")} 개설` +
+    (exam.accepting ? "" : " · 새 응시자 입장이 닫혔습니다.");
+  $("end-exam").hidden = !exam.accepting;
+  $("exam-number").textContent = exam.number;
+  $("share-password").hidden = !state.sharedPassword;
+  $("exam-password").textContent = state.sharedPassword || "";
+  $("share-note").hidden = Boolean(state.sharedPassword);
+  $("download-chains").href = "/api/supervisor/chains.txt";
+
+  const counts = { high: 0, review: 0, notice: 0, normal: 0 };
+  let ongoing = 0;
   for (const attempt of attempts) {
-    const row = node("tr");
-    const title = node("td");
-    title.append(
-      node("strong", attempt.title),
-      node("small", attempt.candidate_name),
-    );
-    row.append(
-      title,
-      node("td", modeNames[attempt.mode] || attempt.mode),
-      node("td", statusNames[attempt.status] || attempt.status),
-    );
-    const level = node("td");
-    level.append(badge(attempt.live?.level));
-    row.append(level);
-    row.append(
-      node(
-        "td",
-        new Date(attempt.created * 1000).toLocaleString("ko-KR", {
-          month: "numeric",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-      ),
-    );
-    const action = node("td");
-    if (
-      attempt.status === "preparing" &&
-      state.user.id === attempt.candidate_id
-    )
-      action.append(button("준비 계속", () => openWorkspace(attempt)));
-    else
-      action.append(
-        button("기록 보기", () =>
-          showResult(attempt.id).catch((error) => notify(error.message, true)),
-        ),
-      );
-    row.append(action);
-    $("attempt-list").append(row);
+    if (["preparing", "active"].includes(attempt.status)) ongoing += 1;
+    const level = attempt.live?.level || "normal";
+    counts[level] = (counts[level] || 0) + 1;
   }
+  $("stat-row").replaceChildren(
+    ...[
+      ["전체 응시자", attempts.length, ""],
+      ["진행 중", ongoing, ""],
+      ["높은 의심", counts.high, "high"],
+      ["검토 필요", counts.review, "review"],
+      ["관찰", counts.notice, "notice"],
+    ].map(([label, value, level]) => {
+      const card = node("div", null, `stat ${level}`);
+      card.append(node("span", label), node("strong", String(value)));
+      return card;
+    }),
+  );
+  const risky = attempts.filter(isRisk);
+  $("risk-list").replaceChildren(...risky.map(attemptRow));
+  $("no-risk").hidden = risky.length > 0;
+  $("attempt-list").replaceChildren(...attempts.map(attemptRow));
+  $("no-attempts").hidden = attempts.length > 0;
 }
 $("refresh").addEventListener("click", () =>
   refreshDashboard().catch((error) => notify(error.message, true)),
 );
-$("join-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  createAttempt({ code: $("join-code").value.trim() });
-});
-$("practice-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  createAttempt({ seconds: Number($("practice-minutes").value) });
-});
-async function createAttempt(body) {
+$("end-exam").addEventListener("click", async () => {
+  if (
+    !window.confirm(
+      "시험을 종료할까요? 새 응시자는 입장할 수 없습니다. 이미 응시 중인 사람은 시간이 끝나거나 제출할 때까지 기록됩니다.",
+    )
+  )
+    return;
   try {
-    openWorkspace(await api("/api/attempts", "POST", body));
-  } catch (error) {
-    notify(error.message, true);
-  }
-}
-$("exam-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-  try {
-    await api("/api/exams", "POST", {
-      title: $("exam-title").value.trim(),
-      seconds: Number($("exam-minutes").value) * 60,
-      mode: $("exam-mode").value,
-    });
-    $("exam-title").value = "";
+    await api("/api/supervisor/end", "POST");
     await refreshDashboard();
-    notify("시험을 만들었습니다. 참여 코드를 응시자에게 공유하세요.");
+    notify("시험을 종료했습니다. 체인값 txt를 내려받아 보관하세요.");
   } catch (error) {
     notify(error.message, true);
   }
 });
+$("copy-number").addEventListener("click", async () => {
+  const text = state.exam?.number || "";
+  try {
+    await navigator.clipboard.writeText(text);
+    notify("시험번호를 복사했습니다.");
+  } catch {
+    notify(`시험번호: ${text}`);
+  }
+});
+
+// ── 응시 화면 ─────────────────────────────────────────────
 function openWorkspace(attempt) {
   stopCamera();
   state.attempt = attempt;
   state.phase = null;
   state.leaving = false;
+  state.role = "candidate";
+  history.replaceState(null, "", "/");
+  setIdentity(attempt.candidate_name, "응시자");
   page("workspace");
   $("workspace-title").textContent = attempt.title;
   $("workspace-step").textContent = "응시 준비";
@@ -314,14 +353,10 @@ function openWorkspace(attempt) {
   $("finish-exam").hidden = true;
   $("leave-workspace").textContent = "준비 취소";
   $("remaining-time").textContent = formatTime(attempt.seconds);
-  $("gaze-count").textContent = $("seat-count").textContent = "0회";
-  $("gaze-time").textContent = $("seat-time").textContent = "누적 0.0초";
   $("tracking-state").textContent = "연결 전";
   $("zone-state").textContent = "보정 전";
   $("zone-values").textContent =
     "보정이 끝나면 가로·세로 범위를 확인할 수 있습니다.";
-  $("live-level").className = "badge normal";
-  $("live-level").textContent = "정상";
   $("live-message").textContent = "카메라를 연결하고 안내에 따라 보정하세요.";
   setSteps("camera");
   drawZone(null, null);
@@ -361,40 +396,36 @@ $("connect-camera").addEventListener("click", async () => {
       `${scheme}://${location.host}/ws/attempts/${state.attempt.id}`,
     );
     state.waiting = true;
+    armResponseTimeout(state.ws);
+    const socket = state.ws;
     state.ws.onmessage = async (event) => {
+      if (socket !== state.ws) return;
+      clearTimeout(state.responseTimer);
       state.waiting = false;
       const data = JSON.parse(event.data);
       if (data.type === "error") {
         notify(data.detail, true);
+        state.leaving = true;
         stopCamera();
+        await showCandidateEnd();
         return;
       }
       renderState(data);
       if (data.phase === "finished") {
-        const id = state.attempt.id;
         state.leaving = true;
         stopCamera();
-        try {
-          await showResult(id);
-        } catch (error) {
-          notify(error.message, true);
-        }
+        await showCandidateEnd();
         return;
       }
       sendNext();
     };
     state.ws.onerror = () =>
-      notify(
-        "서버 연결에 실패했습니다. 로그인과 서버 상태를 확인하세요.",
-        true,
-      );
+      notify("서버 연결에 실패했습니다. 서버 상태를 확인하세요.", true);
     state.ws.onclose = () => {
       if (!state.leaving && state.stream) {
+        state.leaving = true;
         stopCamera();
-        $("calibration-overlay").hidden = true;
-        $("live-message").textContent =
-          "연결이 중단되었습니다. 저장된 기록을 목록에서 확인하세요.";
-        notify("측정 연결이 끊겼습니다. 중단 사실을 서버에 기록합니다.", true);
+        showCandidateEnd();
       }
     };
     $("connect-camera").hidden = true;
@@ -411,6 +442,19 @@ $("connect-camera").addEventListener("click", async () => {
     );
   }
 });
+function armResponseTimeout(ws) {
+  clearTimeout(state.responseTimer);
+  state.responseTimer = setTimeout(() => {
+    if (ws !== state.ws || state.leaving) return;
+    state.leaving = true;
+    stopCamera();
+    notify(
+      "서버 응답이 끊겨 측정을 종료했습니다. 감독관에게 연결 상태를 확인하세요.",
+      true,
+    );
+    showCandidateEnd();
+  }, 12000);
+}
 function sendNext() {
   clearTimeout(state.frameTimer);
   if (!state.ws || state.ws.readyState !== WebSocket.OPEN || state.waiting)
@@ -419,6 +463,7 @@ function sendNext() {
     const type = state.command;
     state.command = null;
     state.waiting = true;
+    armResponseTimeout(state.ws);
     state.ws.send(JSON.stringify({ type }));
     return;
   }
@@ -454,8 +499,9 @@ function sendNext() {
       stopCamera();
       return;
     }
+    armResponseTimeout(ws);
     ws.send(blob);
-  }, 140);
+  }, 80);
 }
 function command(type) {
   if (!state.ws || state.ws.readyState !== WebSocket.OPEN) return;
@@ -482,18 +528,56 @@ async function leaveWorkspace() {
       command("finish");
     return;
   }
+  if (
+    !window.confirm(
+      "응시 준비를 취소할까요? 다시 응시하려면 시험번호와 응시 비밀번호로 다시 입장해야 합니다.",
+    )
+  )
+    return;
   state.leaving = true;
   stopCamera();
   try {
-    await showDashboard();
-  } catch (error) {
-    notify(error.message, true);
+    await api("/api/candidate/logout", "POST");
+  } catch {
+    // 세션이 이미 만료돼도 처음 화면으로 돌아간다.
   }
+  showHome();
 }
+async function showCandidateEnd() {
+  page("done-page");
+  $("done-title").textContent = "응시 연결 상태를 확인하고 있습니다.";
+  $("done-message").textContent =
+    "카메라는 종료되었습니다. 연결이 끊겼다면 감독관에게 문의하세요.";
+  let attempt = null;
+  try {
+    attempt = await api("/api/candidate");
+  } catch {
+    // 세션을 확인하지 못하면 중단 안내를 보여 준다.
+  }
+  if (state.role !== "candidate" || $("done-page").hidden) return;
+  const submitted = attempt?.status === "finished";
+  $("done-icon").textContent = submitted ? "✓" : "!";
+  $("done-icon").className = `done-icon${submitted ? "" : " warn"}`;
+  $("done-title").textContent = submitted
+    ? "응시가 제출되었습니다."
+    : "응시 연결이 종료되었습니다.";
+  $("done-message").textContent = submitted
+    ? "제출 기록이 저장되었습니다. 이 창을 닫아도 됩니다."
+    : "카메라 또는 네트워크 연결이 끊겼습니다. 감독관에게 문의하세요.";
+}
+$("done-home").addEventListener("click", async () => {
+  try {
+    await api("/api/candidate/logout", "POST");
+  } catch {
+    // 이미 만료된 세션이어도 처음 화면으로 돌아간다.
+  }
+  showHome();
+});
 $("leave-workspace").addEventListener("click", leaveWorkspace);
 $("cancel-calibration").addEventListener("click", leaveWorkspace);
 function stopCamera() {
   clearTimeout(state.frameTimer);
+  clearTimeout(state.responseTimer);
   state.command = null;
   state.waiting = false;
   const ws = state.ws;
@@ -520,20 +604,13 @@ function renderState(data) {
     waiting: "측정 대기",
     no_face: "얼굴 미검출",
     eyes_unavailable: "눈 정보 확인 중",
+    eyes_closed: "눈 감음 관측",
     tracking: "측정 중",
   };
   $("tracking-state").textContent = labels[data.tracking] || "측정 대기";
   $("tracking-state").className =
     `badge ${data.tracking === "tracking" ? "normal" : "notice"}`;
-  $("live-level").textContent = levelNames[data.level] || "정상";
-  $("live-level").className = `badge ${data.level || "normal"}`;
   $("remaining-time").textContent = formatTime(data.remaining_seconds);
-  $("gaze-count").textContent = `${data.gaze?.count || 0}회`;
-  $("seat-count").textContent = `${data.seat?.count || 0}회`;
-  $("gaze-time").textContent =
-    `누적 ${((data.gaze?.total_ms || 0) / 1000).toFixed(1)}초`;
-  $("seat-time").textContent =
-    `누적 ${((data.seat?.total_ms || 0) / 1000).toFixed(1)}초`;
   drawZone(data.zone, data.pupil);
   drawIris(data.iris || []);
   if (data.calibration_error) notify(data.calibration_error, true);
@@ -550,7 +627,7 @@ function renderState(data) {
     $("calibration-progress").value = cal.progress;
     $("calibration-notice").textContent =
       data.tracking === "tracking"
-        ? "좋습니다. 점을 계속 바라봐 주세요."
+        ? "측정 중입니다. 점을 계속 바라보세요."
         : "얼굴과 눈이 잘 보이도록 카메라 정면을 확인해 주세요.";
     $("live-message").textContent =
       "화면의 점을 따라 개인 집중 구역을 측정하고 있습니다.";
@@ -565,21 +642,23 @@ function renderState(data) {
     setSteps("exam");
     $("workspace-step").textContent = "응시 중";
     $("workspace-copy").textContent =
-      "감독관의 상시 접속 없이 정황을 기록합니다. 영상은 저장하지 않습니다.";
+      "시험에 집중하세요. 영상은 저장하지 않습니다.";
     $("leave-workspace").textContent = "응시 종료";
     $("finish-exam").hidden = false;
     $("finish-exam").disabled = false;
     $("start-exam").disabled = true;
     $("recalibrate").disabled = true;
     $("live-message").textContent =
-      data.tracking === "eyes_unavailable"
-        ? "눈 위치를 확인할 수 없습니다. 상태를 확인 중입니다."
-        : data.current_kind === "seat"
-          ? "얼굴이 보이지 않는 구간을 관찰하고 있습니다."
-          : data.current_kind === "gaze"
-            ? "현재 동공 위치가 집중 구역 밖에 있습니다."
-            : "현재 동공 위치가 집중 구역 안에 있습니다.";
+      data.tracking === "tracking"
+        ? "카메라가 정상적으로 연결되어 있습니다."
+        : "얼굴과 눈이 카메라에 잘 보이도록 자세를 확인해 주세요.";
   }
+  if (data.phase === "exam" && data.posture_check)
+    $("live-message").textContent =
+      "보정 때와 자세가 달라졌습니다. 카메라 정면과 앉은 거리를 확인하세요.";
+  else if (data.phase === "exam" && data.tracking === "eyes_closed")
+    $("live-message").textContent =
+      "눈 감음이 관측되었습니다. 다시 눈을 뜨면 측정을 계속합니다.";
   if (data.zone)
     $("zone-values").textContent =
       `가로 ${data.zone.x_min.toFixed(3)} ~ ${data.zone.x_max.toFixed(3)} · 세로 ${data.zone.y_min.toFixed(3)} ~ ${data.zone.y_max.toFixed(3)} (눈 안 상대 위치)`;
@@ -591,7 +670,7 @@ function drawIris(points) {
   canvas.width = video.videoWidth || 640;
   canvas.height = video.videoHeight || 480;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = "#ef70e7";
+  ctx.fillStyle = "#e8cf6e";
   for (const [x, y] of points) {
     ctx.beginPath();
     ctx.arc(x * canvas.width, y * canvas.height, 3, 0, Math.PI * 2);
@@ -605,7 +684,7 @@ function drawZone(zone, pupil) {
     h = canvas.height,
     pad = 32;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = "#f6f8fd";
+  ctx.fillStyle = "#f7f8f8";
   ctx.fillRect(0, 0, w, h);
   const xmin = Math.min(0, (zone?.x_min || 0) - 0.08),
     xmax = Math.max(1, (zone?.x_max || 1) + 0.08);
@@ -613,7 +692,7 @@ function drawZone(zone, pupil) {
     ymax = Math.max(1, (zone?.y_max || 1) + 0.08);
   const x = (value) => pad + ((value - xmin) / (xmax - xmin)) * (w - pad * 2),
     y = (value) => pad + ((value - ymin) / (ymax - ymin)) * (h - pad * 2);
-  ctx.strokeStyle = "#e0e6f0";
+  ctx.strokeStyle = "#dfe3e5";
   ctx.lineWidth = 1;
   for (let i = 0; i <= 4; i++) {
     const a = pad + (i * (w - pad * 2)) / 4,
@@ -626,8 +705,8 @@ function drawZone(zone, pupil) {
     ctx.stroke();
   }
   if (zone) {
-    ctx.fillStyle = "#304ddd13";
-    ctx.strokeStyle = "#526deb";
+    ctx.fillStyle = "#33414c12";
+    ctx.strokeStyle = "#596773";
     ctx.lineWidth = 2;
     ctx.fillRect(
       x(zone.x_min),
@@ -642,7 +721,7 @@ function drawZone(zone, pupil) {
       y(zone.y_max) - y(zone.y_min),
     );
   } else {
-    ctx.fillStyle = "#7d8aa3";
+    ctx.fillStyle = "#68737c";
     ctx.font = "16px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("5점 보정 후 집중 구역이 표시됩니다", w / 2, h / 2);
@@ -654,7 +733,7 @@ function drawZone(zone, pupil) {
       pupil[0] <= zone.x_max &&
       pupil[1] >= zone.y_min &&
       pupil[1] <= zone.y_max;
-    ctx.fillStyle = inside ? "#209d73" : "#d69528";
+    ctx.fillStyle = inside ? "#356b58" : "#9c6c28";
     ctx.beginPath();
     ctx.arc(
       Math.max(pad, Math.min(w - pad, x(pupil[0]))),
@@ -666,17 +745,66 @@ function drawZone(zone, pupil) {
     ctx.fill();
   }
 }
+function renderAuxiliary(aux) {
+  const valid = aux && typeof aux === "object" && !Array.isArray(aux);
+  $("auxiliary-panel").hidden = !valid;
+  $("auxiliary-values").replaceChildren();
+  if (!valid) return;
+  const count = (v) =>
+    Number.isFinite(v) && v >= 0 ? `${v}회` : "측정값 없음";
+  const seconds = (v) =>
+    Number.isFinite(v) && v >= 0 ? `${(v / 1000).toFixed(1)}초` : "측정값 없음";
+  const ratio =
+    Number.isFinite(aux.perclos_last) &&
+    aux.perclos_last >= 0 &&
+    aux.perclos_last <= 1
+      ? `${(aux.perclos_last * 100).toFixed(1)}% (유효 관측 ${seconds(aux.perclos_observed_ms)})`
+      : "유효 관측 부족";
+  const directions = aux.departure_directions;
+  const direction =
+    directions && typeof directions === "object" && directions.dominant
+      ? `${directions.dominant}${directions.repeated_direction ? " · 반복 관측" : ""}`
+      : "기록 없음";
+  const entries = [
+    ["관측된 깜빡임", count(aux.blink_count)],
+    ["긴 눈 감음", count(aux.long_eye_closures)],
+    [
+      "머리 방향 변화",
+      `${count(aux.head_turn_count)} · ${seconds(aux.head_turn_total_ms)}`,
+    ],
+    ["자세 확인 안내", count(aux.recalibration_recommended)],
+    ["눈 감음 시간 비율 (참고)", ratio],
+    ["주로 벗어난 방향 (참고)", direction],
+  ];
+  for (const [label, value] of entries) {
+    const entry = node("div");
+    entry.append(node("dt", label), node("dd", value));
+    $("auxiliary-values").append(entry);
+  }
+  $("auxiliary-quality").textContent = aux.low_sample_rate
+    ? "측정 속도가 낮거나 표본이 부족해 짧은 깜빡임·빠른 시선 이동은 누락될 수 있습니다. 눈 감음 비율은 관측 가능한 시간만 계산합니다."
+    : "웹캠·조명·통신 상태에 따라 측정이 누락될 수 있습니다. 이 값은 인지 상태나 부정행위 확률을 뜻하지 않습니다.";
+}
+
 async function showResult(id) {
-  const record = await api(`/api/attempts/${id}`);
+  const record = await api(`/api/supervisor/attempts/${id}`);
   page("result-page");
   $("result-title").textContent = record.title;
   $("result-meta").textContent =
-    `${record.candidate_name} · ${modeNames[record.mode]} · ${new Date(record.created * 1000).toLocaleString("ko-KR")} · ${statusNames[record.status]}`;
-  $("export-record").href = `/api/attempts/${id}/export`;
-  const summary = record.footer?.summary || record.live || {};
-  $("result-level").replaceChildren(badge(summary.level));
-  $("result-summary").textContent =
-    `${record.status === "interrupted" ? "측정이 중단되어 전체 응시의 상태를 판단할 수 없습니다. · " : ""}시선 이탈 ${summary.gaze?.count || 0}회 / ${((summary.gaze?.total_ms || 0) / 1000).toFixed(1)}초 · 자리 이탈 ${summary.seat?.count || 0}회 / ${((summary.seat?.total_ms || 0) / 1000).toFixed(1)}초${summary.note ? ` · ${summary.note}` : ""}`;
+    `${record.candidate_name} · ${new Date(record.created * 1000).toLocaleString("ko-KR")} · ${statusNames[record.status]}`;
+  const rawSummary = record.footer ? record.footer.summary : record.live;
+  const summary =
+    rawSummary && typeof rawSummary === "object" && !Array.isArray(rawSummary)
+      ? rawSummary
+      : {};
+  const damagedSummary = Boolean(record.footer) && rawSummary !== summary;
+  $("result-level").replaceChildren(
+    badge(record.integrity.valid ? summary.level : "review"),
+  );
+  $("result-summary").textContent = damagedSummary
+    ? "종료 요약이 손상되어 표시할 수 없습니다. 아래 서버 기록 검증 결과를 확인하세요."
+    : `${record.status === "interrupted" ? "측정이 중단되어 전체 응시의 상태를 판단할 수 없습니다. · " : ""}시선 이탈 ${summary.gaze?.count || 0}회 / ${((summary.gaze?.total_ms || 0) / 1000).toFixed(1)}초 · 얼굴 미검출 ${summary.seat?.count || 0}회 / ${((summary.seat?.total_ms || 0) / 1000).toFixed(1)}초${summary.note ? ` · ${summary.note}` : ""}`;
+  renderAuxiliary(summary.auxiliary);
   const integrity = record.integrity;
   $("integrity-title").textContent = !integrity.valid
     ? "기록 변경 확인 필요"
@@ -691,17 +819,23 @@ async function showResult(id) {
   $("event-list").replaceChildren();
   if (!record.events.length)
     $("event-list").append(
-      node("div", "아직 기록된 이벤트가 없습니다.", "card muted"),
+      node("div", "아직 기록된 이벤트가 없습니다.", "empty muted"),
     );
   for (const entry of record.events) {
     const p = entry.payload,
-      card = node("article", null, "card event-card");
+      card = node("article", null, "event-row");
     const names = {
       session_started: "시험 시작",
       gaze: "시선 이탈",
       seat: "얼굴 미검출 구간",
       connection_lost: "측정 연결 중단",
+      eye_closure: "긴 눈 감음",
+      head_turn: "머리 방향 변화",
+      posture_change: "보정 자세 변화",
     };
+    const isAuxiliary = ["eye_closure", "head_turn", "posture_change"].includes(
+      p.kind,
+    );
     const level =
       p.kind === "connection_lost"
         ? "review"
@@ -718,15 +852,20 @@ async function showResult(id) {
       node("span", formatTime((p.start_ms || 0) / 1000), "event-time"),
     );
     const content = node("div", null, "event-content");
-    content.append(badge(level), node("h3", names[p.kind] || p.kind));
+    content.append(
+      isAuxiliary ? node("span", "참고", "badge") : badge(level),
+      node("h3", names[p.kind] || p.kind),
+    );
     content.append(
       node(
         "p",
-        p.duration_ms != null
-          ? `지속 ${(p.duration_ms / 1000).toFixed(1)}초 · 저장된 판정 기준을 초과한 구간`
-          : p.kind === "session_started"
-            ? "개인 보정 결과를 확인하고 응시를 시작했습니다."
-            : "연결 중단은 자리 이탈과 별도로 기록합니다. 원인 확인이 필요합니다.",
+        isAuxiliary
+          ? `${p.duration_ms != null ? `관측 ${(p.duration_ms / 1000).toFixed(1)}초 · ` : ""}의심 단계에 반영하지 않는 보조 기록${p.reason ? ` · ${p.reason}` : ""}`
+          : p.duration_ms != null
+            ? `지속 ${(p.duration_ms / 1000).toFixed(1)}초 · 저장된 판정 기준을 초과한 구간`
+            : p.kind === "session_started"
+              ? "개인 보정 결과를 확인하고 응시를 시작했습니다."
+              : "연결 중단은 얼굴 미검출과 별도로 기록합니다. 원인 확인이 필요합니다.",
       ),
     );
     const details = node("details"),
@@ -764,16 +903,37 @@ $("back-dashboard").addEventListener("click", () =>
   showDashboard().catch((error) => notify(error.message, true)),
 );
 setInterval(() => {
-  if (state.user && !$("dashboard").hidden) refreshDashboard().catch(() => {});
+  if (state.role === "supervisor" && !$("dashboard").hidden)
+    refreshDashboard().catch(() => {});
 }, 5000);
 window.addEventListener("beforeunload", () => {
   stopCamera();
 });
-(async () => {
-  try {
-    state.user = await api("/api/auth/me");
-    await showDashboard();
-  } catch {
-    page("auth-page");
+async function resumeSupervisor() {
+  await showDashboard();
+  return true;
+}
+async function resumeCandidate() {
+  const attempt = await api("/api/candidate");
+  if (attempt.status === "preparing") openWorkspace(attempt);
+  else {
+    state.role = "candidate";
+    await showCandidateEnd();
   }
+  return true;
+}
+(async () => {
+  // 한 브라우저에서 감독 탭과 응시 탭을 함께 쓸 수 있도록 #supervisor로 우선순위를 정한다.
+  const order =
+    location.hash === "#supervisor"
+      ? [resumeSupervisor, resumeCandidate]
+      : [resumeCandidate, resumeSupervisor];
+  for (const resume of order) {
+    try {
+      if (await resume()) return;
+    } catch {
+      // 해당 역할의 세션이 없으면 다음 역할을 확인한다.
+    }
+  }
+  showHome();
 })();

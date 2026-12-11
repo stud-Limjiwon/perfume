@@ -203,6 +203,14 @@ class DepartureDetector:
             self._open_start_ms = now
         return finished
 
+    def pause(self, timestamp_ms: int) -> DepartureEvent | None:
+        """관측 불가 구간 직전에서 측정을 닫아 결측 시간을 이탈에 합치지 않는다."""
+        self._check_time(timestamp_ms)
+        end = self._last_ms if self._last_ms is not None else timestamp_ms
+        event = self._close(end)
+        self._last_ms = timestamp_ms
+        return event
+
     def finish(self, end_ms: int | None = None) -> DepartureEvent | None:
         """시험 종료 시 진행 중인 이탈을 닫는다."""
         if end_ms is None:

@@ -25,6 +25,20 @@
       "console": "integratedTerminal",
       "justMyCode": true,
       "envFile": "${workspaceFolder}/.env"
+    },
+    {
+      "name": "Python: Share Exam (Free URL)",
+      "type": "debugpy",
+      "request": "launch",
+      "python": "C:\\perfume\\.venv\\Scripts\\python.exe",
+      "program": "${workspaceFolder}/exam.py",
+      "args": [
+        "--share"
+      ],
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "justMyCode": true,
+      "envFile": "${workspaceFolder}/.env"
     }
   ]
 }

@@ -3,226 +3,287 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#304ddd" />
-    <title>Perfume · 응시 기록과 검토</title>
+    <meta name="theme-color" content="#33414c" />
+    <title>온라인 시험 감독 시스템</title>
     <link rel="stylesheet" href="/assets/styles.css" />
     <script src="/assets/app.js" defer></script>
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="/" aria-label="Perfume 홈"
-        ><span class="brand-mark">P</span>perfume<span class="brand-sub"
-          >EXAM WORKSPACE</span
-        ></a
-      >
+      <a class="brand" href="/">온라인 시험 감독 시스템</a>
       <div class="identity" id="identity" hidden>
         <span id="identity-name"></span
         ><span class="badge" id="identity-role"></span
-        ><button class="quiet" id="logout">로그아웃</button>
+        ><button class="quiet" id="logout">나가기</button>
       </div>
     </header>
     <main>
-      <section id="auth-page" class="auth-layout">
-        <div class="auth-intro">
-          <span class="eyebrow">시험에 집중할 수 있도록</span>
-          <h1>필요한 순간만<br />살펴보는 응시 기록.</h1>
-          <p>
-            시선과 자리 이탈 정황을 시간순으로 기록합니다.<br />실시간 감독 없이
-            진행하고, 나중에 근거를 확인하세요.
-          </p>
-          <div class="intro-points">
-            <div>
-              <span>준비</span><strong>응시 전 개인 보정</strong>
-              <p>카메라를 확인하고 집중 구역을 설정합니다.</p>
-            </div>
-            <div>
-              <span>관찰</span><strong>관찰부터 검토까지</strong>
-              <p>이탈 정황을 단계와 이유로 구분합니다.</p>
-            </div>
-            <div>
-              <span>검증</span><strong>서버에 남는 기록</strong>
-              <p>이벤트와 검증용 체인을 함께 보관합니다.</p>
-            </div>
+      <section id="home-page">
+        <div class="page-heading home-heading">
+          <div>
+            <h1>시험 접속</h1>
+            <p class="muted">응시자 또는 감독관 메뉴를 선택하세요.</p>
           </div>
-          <p class="subtle">
-            판정 보조 도구입니다. 부정행위를 자동 확정하지 않습니다.
-          </p>
         </div>
-        <div class="card auth-card">
-          <div class="tabs" role="tablist" aria-label="계정 메뉴">
-            <button id="login-tab" role="tab" aria-selected="true">
-              로그인</button
-            ><button id="register-tab" role="tab" aria-selected="false">
-              계정 만들기
-            </button>
-          </div>
-          <h2 id="auth-heading">다시 오셨군요</h2>
-          <p class="muted" id="auth-description">
-            사용 중인 계정으로 이어서 진행하세요.
-          </p>
-          <form id="auth-form">
-            <label
-              >아이디<input
-                id="username"
-                autocomplete="username"
-                required
-                minlength="3"
-                maxlength="40"
-                pattern="[a-zA-Z0-9_.-]+"
-                placeholder="영문, 숫자, _, ., -"
-            /></label>
-            <div id="registration-fields" hidden>
+        <div class="auth-layout">
+          <aside class="access-guide" aria-labelledby="guide-title">
+            <h2 id="guide-title">이용 안내</h2>
+            <dl>
+              <dt>응시자</dt>
+              <dd>
+                전달받은 시험번호와 응시 비밀번호, 이름 또는 수험번호를
+                입력합니다.
+              </dd>
+              <dt>감독관</dt>
+              <dd>
+                시험을 개설하거나 기존 시험에 접속해 응시 현황과 기록을
+                확인합니다.
+              </dd>
+              <dt>응시 전 준비</dt>
+              <dd>
+                카메라 사용을 허용한 뒤 5점 보정과 집중 구역 확인을 진행합니다.
+              </dd>
+            </dl>
+            <div class="guide-note">
+              <h3>확인 사항</h3>
+              <p>
+                별도 회원가입은 필요하지 않습니다. 카메라 영상은 측정을 위해
+                서버로 전송되며 저장하지 않습니다.
+              </p>
+              <p>
+                이탈 기록은 검토를 위한 보조 정보이며 부정행위를 확정하는 자료가
+                아닙니다.
+              </p>
+            </div>
+          </aside>
+          <div class="panel auth-card">
+            <div id="choice-panel">
+              <h2>접속 메뉴</h2>
+              <p class="muted">
+                시험을 치르려면 응시자 입장, 시험을 관리하려면 감독관 접속을
+                선택하세요.
+              </p>
+              <div class="role-options choice-options">
+                <button type="button" id="choose-candidate" class="choice">
+                  <strong>응시자 입장</strong
+                  ><small>시험번호와 응시 비밀번호로 입장</small>
+                </button>
+                <button type="button" id="choose-supervisor" class="choice">
+                  <strong>감독관 접속</strong
+                  ><small>시험 개설 · 결과 확인</small>
+                </button>
+              </div>
+            </div>
+
+            <form id="join-form" hidden>
+              <button type="button" class="quiet back" data-back>
+                접속 메뉴로
+              </button>
+              <h2>시험 입장</h2>
+              <p class="muted">
+                감독관에게 받은 시험번호와 응시 비밀번호를 입력하세요.
+              </p>
+              <label
+                >시험번호<input
+                  id="join-number"
+                  required
+                  inputmode="numeric"
+                  pattern="\d{8}"
+                  maxlength="8"
+                  placeholder="8자리 숫자"
+                  autocomplete="off"
+              /></label>
+              <label
+                >응시 비밀번호<input
+                  id="join-password"
+                  type="password"
+                  required
+                  inputmode="numeric"
+                  pattern="\d{6}"
+                  maxlength="6"
+                  placeholder="숫자 6자리"
+                  autocomplete="off"
+              /></label>
               <label
                 >이름<input
-                  id="name"
+                  id="join-name"
+                  required
+                  maxlength="40"
+                  placeholder="감독관이 확인할 이름 또는 수험번호"
                   autocomplete="name"
-                  maxlength="60"
-                  placeholder="화면에 표시할 이름"
               /></label>
-              <fieldset>
-                <legend>계정 역할</legend>
-                <div class="role-options">
-                  <label
-                    ><input
-                      type="radio"
-                      name="role"
-                      value="candidate"
-                      checked
-                    /><span
-                      >응시자<small>시험 참여 · 혼자 연습</small></span
-                    ></label
-                  ><label
-                    ><input type="radio" name="role" value="supervisor" /><span
-                      >감독관<small>시험 개설 · 기록 검토</small></span
-                    ></label
-                  >
-                </div>
-              </fieldset>
+              <p class="form-error" id="join-error" role="alert"></p>
+              <button type="submit" class="primary full">시험 입장</button>
+            </form>
+
+            <div id="supervisor-panel" hidden>
+              <button type="button" class="quiet back" data-back>
+                접속 메뉴로
+              </button>
+              <div class="tabs" role="tablist" aria-label="감독 메뉴">
+                <button id="create-tab" role="tab" aria-selected="true">
+                  시험 개설</button
+                ><button id="enter-tab" role="tab" aria-selected="false">
+                  기존 시험 접속
+                </button>
+              </div>
+              <form id="create-form">
+                <label
+                  >시험 이름<input
+                    id="exam-title"
+                    required
+                    maxlength="100"
+                    placeholder="예: 2학기 중간고사"
+                /></label>
+                <label
+                  >시험 시간 (분)<input
+                    id="exam-minutes"
+                    type="number"
+                    min="1"
+                    max="240"
+                    value="30"
+                    required
+                /></label>
+                <label
+                  >응시자 공통 비밀번호<input
+                    id="exam-candidate-password"
+                    required
+                    inputmode="numeric"
+                    pattern="\d{6}"
+                    maxlength="6"
+                    placeholder="숫자 6자리 · 응시자에게 공유"
+                    autocomplete="off"
+                /></label>
+                <label
+                  >감독관 비밀번호<input
+                    id="exam-supervisor-password"
+                    type="password"
+                    required
+                    minlength="6"
+                    maxlength="64"
+                    placeholder="6자 이상 · 결과 확인용, 공유 금지"
+                    autocomplete="new-password"
+                /></label>
+                <p class="form-error" id="create-error" role="alert"></p>
+                <button type="submit" class="primary full">시험 개설</button>
+              </form>
+              <form id="enter-form" hidden>
+                <label
+                  >시험번호<input
+                    id="enter-number"
+                    required
+                    inputmode="numeric"
+                    pattern="\d{8}"
+                    maxlength="8"
+                    placeholder="8자리 숫자"
+                    autocomplete="off"
+                /></label>
+                <label
+                  >감독관 비밀번호<input
+                    id="enter-password"
+                    type="password"
+                    required
+                    maxlength="64"
+                    autocomplete="current-password"
+                /></label>
+                <p class="form-error" id="enter-error" role="alert"></p>
+                <button type="submit" class="primary full">
+                  감독 화면 열기
+                </button>
+              </form>
             </div>
-            <label
-              >비밀번호<input
-                id="password"
-                type="password"
-                autocomplete="current-password"
-                required
-                minlength="10"
-                maxlength="128"
-                placeholder="10자 이상"
-            /></label>
-            <p class="form-error" id="auth-error" role="alert"></p>
-            <button type="submit" class="primary full" id="auth-submit">
-              로그인
-            </button>
-          </form>
-          <p class="small muted">
-            감독관과 응시자의 조회 권한은 서버에서 구분됩니다.
-          </p>
+          </div>
         </div>
       </section>
 
       <section id="dashboard" hidden>
         <div class="page-heading">
           <div>
-            <span class="eyebrow" id="dashboard-eyebrow"
-              >응시자 워크스페이스</span
-            >
-            <h1 id="dashboard-title">나의 응시 공간</h1>
-            <p class="muted" id="dashboard-description">
-              참여 코드를 입력하거나 혼자 연습을 시작하세요.
+            <span class="eyebrow" id="exam-state">시험 진행 중</span>
+            <h1 id="dashboard-title">시험</h1>
+            <p class="muted" id="dashboard-description"></p>
+          </div>
+          <div class="button-row">
+            <a id="download-chains" class="button secondary"
+              >검증 기록 내려받기 (TXT)</a
+            ><button id="end-exam" class="danger">시험 종료</button>
+          </div>
+        </div>
+        <div class="panel share-card">
+          <div>
+            <span class="eyebrow">응시자에게 공유</span>
+            <div class="share-values">
+              <div>
+                <small>시험번호</small
+                ><span class="exam-code" id="exam-number"></span>
+              </div>
+              <div id="share-password" hidden>
+                <small>응시 비밀번호</small
+                ><span class="exam-code" id="exam-password"></span>
+              </div>
+            </div>
+            <p class="small muted" id="share-note">
+              응시 비밀번호는 보안을 위해 서버에 원문을 저장하지 않습니다.
             </p>
           </div>
-          <span class="server-note">이벤트는 서버에 보관 · 영상 저장 없음</span>
+          <button id="copy-number" class="quiet">시험번호 복사</button>
         </div>
-        <div id="candidate-actions" class="action-grid">
-          <form id="join-form" class="card">
-            <span class="eyebrow">시험 참여</span>
-            <h2>전달받은 코드가 있나요?</h2>
-            <p class="muted">감독관이 접속해 있지 않아도 참여할 수 있습니다.</p>
-            <label
-              >참여 코드<input
-                id="join-code"
-                required
-                maxlength="20"
-                placeholder="8자리 참여 코드"
-                autocomplete="off" /></label
-            ><button class="primary" type="submit">카메라 확인으로 이동</button>
-          </form>
-          <form id="practice-form" class="card practice-card">
-            <span class="eyebrow">혼자 연습</span>
-            <h2>감독관 없이 시작하기</h2>
-            <p class="muted">개인 보정과 이탈 기록을 미리 경험해 보세요.</p>
-            <label
-              >연습 시간<select id="practice-minutes">
-                <option value="60">1분</option>
-                <option value="300" selected>5분</option>
-                <option value="600">10분</option>
-              </select></label
-            ><button type="submit" class="secondary">연습 준비</button>
-          </form>
-        </div>
-        <div id="supervisor-actions" hidden>
-          <form id="exam-form" class="card exam-form">
-            <div>
-              <span class="eyebrow">새 시험</span>
-              <h2>시험을 만들고 코드를 공유하세요</h2>
-            </div>
-            <label
-              >시험 이름<input
-                id="exam-title"
-                required
-                maxlength="100"
-                placeholder="예: 2학기 중간고사" /></label
-            ><label
-              >시험 시간 (분)<input
-                id="exam-minutes"
-                type="number"
-                min="1"
-                max="240"
-                value="30"
-                required /></label
-            ><label
-              >운영 방식<select id="exam-mode">
-                <option value="auto">자동 기록 · 사후 검토</option>
-                <option value="live">자동 기록 + 실시간 현황</option>
-              </select></label
-            ><button class="primary" type="submit">시험 만들기</button>
-          </form>
-          <p class="muted small">
-            두 방식 모두 감독관의 상시 접속 없이 진행됩니다. 실시간 방식은
-            현황을 함께 확인할 때 사용합니다.
-          </p>
-          <div id="exam-list" class="exam-grid"></div>
-        </div>
+        <div class="stat-row" id="stat-row"></div>
         <div class="section-heading">
           <div>
-            <h2 id="record-title">나의 응시 기록</h2>
+            <h2>우선 검토 대상</h2>
             <p class="muted small">
-              정황의 정도와 상세 근거를 함께 확인하세요.
+              정황 단계가 ‘검토 필요’ 이상이거나 측정이 중단된 응시자입니다.
             </p>
           </div>
           <button id="refresh" class="quiet">새로고침</button>
         </div>
-        <div class="card records">
+        <div class="panel records">
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>시험 / 응시자</th>
-                  <th>운영 방식</th>
+                  <th>응시자</th>
                   <th>진행 상태</th>
                   <th>정황 단계</th>
-                  <th>응시 일시</th>
-                  <th><span class="sr-only">결과 열기</span></th>
+                  <th>시선 이탈</th>
+                  <th>얼굴 미검출</th>
+                  <th>입장 시각</th>
+                  <th><span class="sr-only">기록 열기</span></th>
+                </tr>
+              </thead>
+              <tbody id="risk-list"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="no-risk" hidden>
+            <h3>우선 검토 대상이 없습니다</h3>
+            <p class="muted">진행 중인 응시는 종료 후 다시 확인하세요.</p>
+          </div>
+        </div>
+        <div class="section-heading">
+          <h2>전체 응시자</h2>
+        </div>
+        <div class="panel records">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>응시자</th>
+                  <th>진행 상태</th>
+                  <th>정황 단계</th>
+                  <th>시선 이탈</th>
+                  <th>얼굴 미검출</th>
+                  <th>입장 시각</th>
+                  <th><span class="sr-only">기록 열기</span></th>
                 </tr>
               </thead>
               <tbody id="attempt-list"></tbody>
             </table>
           </div>
           <div class="empty" id="no-attempts" hidden>
-            <div class="empty-icon">▤</div>
-            <h3>아직 응시 기록이 없습니다</h3>
+            <h3>입장한 응시자가 없습니다</h3>
             <p class="muted">
-              시험에 참여하면 이곳에 기록과 검토 항목이 표시됩니다.
+              시험번호와 응시 비밀번호를 응시자에게 공유하세요.
             </p>
           </div>
         </div>
@@ -255,7 +316,7 @@
           <li id="step-exam">응시</li>
         </ol>
         <div class="workspace-grid">
-          <div class="card camera-card">
+          <div class="panel camera-card">
             <div class="section-heading compact">
               <h2>웹캠 미리보기</h2>
               <span class="badge" id="tracking-state">연결 전</span>
@@ -275,13 +336,13 @@
               위해 이 서버로 전송하는 데 동의합니다. 영상은 저장하지
               않습니다.</label
             ><button id="connect-camera" class="primary full">
-              카메라 연결하고 보정 시작
+              카메라 연결 및 보정
             </button>
           </div>
           <div class="workspace-side">
-            <div class="card zone-card">
+            <div class="panel zone-card">
               <div class="section-heading compact">
-                <h2>나의 집중 구역</h2>
+                <h2>집중 구역 확인</h2>
                 <span class="badge" id="zone-state">보정 전</span>
               </div>
               <canvas
@@ -301,54 +362,50 @@
                 <button id="recalibrate" class="secondary" disabled>
                   다시 보정</button
                 ><button id="start-exam" class="primary" disabled>
-                  이 구역으로 시작
+                  확인 후 응시 시작
                 </button>
               </div>
             </div>
-            <div class="card live-card">
+            <div class="panel live-card">
               <div class="section-heading compact">
-                <h2>현재 상태</h2>
-                <span id="live-level" class="badge normal">정상</span>
+                <h2>남은 시간</h2>
               </div>
               <div class="timer" id="remaining-time">--:--</div>
               <div id="live-message" class="state-message">
                 카메라를 연결하고 안내에 따라 보정하세요.
               </div>
-              <div class="metric-grid">
-                <div>
-                  <span>시선 이탈</span><strong id="gaze-count">0회</strong
-                  ><small id="gaze-time">누적 0.0초</small>
-                </div>
-                <div>
-                  <span>자리 이탈</span><strong id="seat-count">0회</strong
-                  ><small id="seat-time">누적 0.0초</small>
-                </div>
-              </div>
-              <p class="small muted">
-                관찰 정황을 기록합니다. 단계는 확률이나 최종 판정이 아닙니다.
-              </p>
               <button id="finish-exam" class="danger full" hidden>
-                응시 종료하고 기록 보기
+                응시 종료하고 제출
               </button>
             </div>
           </div>
         </div>
       </section>
 
+      <section id="done-page" hidden>
+        <div class="panel done-card">
+          <span id="done-icon" hidden></span>
+          <h1 id="done-title">응시가 제출되었습니다.</h1>
+          <p class="muted" id="done-message">
+            제출 기록이 저장되었습니다. 이 창을 닫아도 됩니다.
+          </p>
+          <button id="done-home" class="primary">처음으로</button>
+        </div>
+      </section>
+
       <section id="result-page" hidden>
         <div class="page-heading">
           <div>
-            <span class="eyebrow">응시 결과</span>
+            <span class="eyebrow">응시 기록</span>
             <h1 id="result-title">기록 상세</h1>
             <p id="result-meta" class="muted"></p>
           </div>
           <div class="button-row">
-            <a id="export-record" class="button secondary">검증 기록 내려받기</a
-            ><button id="back-dashboard" class="primary">목록으로</button>
+            <button id="back-dashboard" class="primary">목록으로</button>
           </div>
         </div>
         <div class="result-grid">
-          <div class="card">
+          <div class="panel">
             <span class="eyebrow">정황 요약</span>
             <h2 id="result-level"></h2>
             <p class="muted" id="result-summary"></p>
@@ -358,7 +415,7 @@
               >
             </div>
           </div>
-          <div class="card">
+          <div class="panel">
             <span class="eyebrow">서버 기록 검증</span>
             <h2 id="integrity-title"></h2>
             <p id="integrity-detail" class="muted"></p>
@@ -368,17 +425,34 @@
             </p>
           </div>
         </div>
+        <section
+          class="panel auxiliary-panel"
+          id="auxiliary-panel"
+          hidden
+          aria-labelledby="auxiliary-title"
+        >
+          <h2 id="auxiliary-title">보조 측정 정보</h2>
+          <p class="small muted">
+            눈 감음·머리 방향·자세 변화의 참고 기록입니다. 의심 단계 계산에는
+            반영하지 않습니다.
+          </p>
+          <dl class="aux-grid" id="auxiliary-values"></dl>
+          <p class="small muted" id="auxiliary-quality"></p>
+        </section>
         <div class="section-heading">
           <h2>시간순 정황 기록</h2>
           <span class="muted small">이탈 종류 · 지속 시간 · 검증 근거</span>
         </div>
         <div id="event-list"></div>
-        <details class="card chain-detail">
+        <details class="panel chain-detail">
           <summary>종료 체인값과 판정 기준</summary>
           <pre id="chain-details"></pre>
         </details>
       </section>
       <div id="global-message" class="toast" role="status" hidden></div>
+      <footer class="site-footer">
+        온라인 시험 감독 시스템<span>웹캠 기반 응시 기록 및 검토</span>
+      </footer>
     </main>
     <div id="calibration-overlay" hidden>
       <div class="calibration-top">
