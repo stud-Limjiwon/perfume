@@ -10,10 +10,13 @@ import numpy as np
 from PIL import Image, UnidentifiedImageError
 
 from src.attention_detection import DepartureDetector, DetectionCriteria
-from src.calibration import Calibrator, CalibrationError
+from src.calibration import SETTLE_MS, CalibrationError, Calibrator
 from src.features import pupil_sample
+from src.gaze_engine import CalibrationCollector, GazeEngine, measure
+from src.gaze_model import default_model
 from src.neuro_metrics import NeuroCalibration, NeuroSession
 from config import neuro_settings as ns
+from config.gaze_settings import gaze_engine_mode
 
 LEVEL_LABELS = {
     "normal": "정상",
@@ -56,11 +59,22 @@ def summary_data(summary):
 class WebRuntime:
     """연결 하나당 모델 하나. 클라이언트가 보낸 시각·판정 결과는 신뢰하지 않는다."""
 
-    def __init__(self, store, attempt, detector_factory, clock=time.monotonic_ns):
+    def __init__(
+        self,
+        store,
+        attempt,
+        detector_factory,
+        clock=time.monotonic_ns,
+        gaze_engine=None,
+    ):
         self.store, self.attempt, self.clock = store, attempt, clock
+        self.engine_mode = gaze_engine_mode(gaze_engine)
+        self.gaze_model = None if self.engine_mode == "legacy" else default_model()
         self.landmarker = detector_factory()
         self.calibrator = Calibrator()
         self.neuro_calibration = NeuroCalibration(self.calibrator)
+        self._reset_gaze_engine()
+        self.eyes_lost_ms = None
         self.neuro_result = None
         self.neuro = None
         self.neuro_frame = None
@@ -85,15 +99,55 @@ class WebRuntime:
     def now_ms(self):
         return max((self.clock() - self.connection_ns) // 1_000_000, self.last_ms + 1)
 
-    def _record_departure(self, event):
-        if event:
+    def _reset_gaze_engine(self):
+        self.gaze_collector = CalibrationCollector(self.gaze_model) if self.gaze_model else None  # fmt: skip
+        self.gaze_calibration = None
+        self.gaze_engine = None
+        self.gaze_error = None
+
+    def _use_gaze_model(self, model):
+        """평가용: 특정 참가자를 빼고 학습한 가중치로 바꾼다 (보정 시작 전에만)."""
+        self.gaze_model = model
+        self._reset_gaze_engine()
+
+    @property
+    def judge(self):
+        """시선 이탈·얼굴 미검출을 판정하는 쪽. 모드가 enhanced일 때만 새 엔진이다."""
+        if self.engine_mode == "enhanced" and self.gaze_engine:
+            return self.gaze_engine.events
+        return self.detector
+
+    def _record_departure(self, event, engine="legacy"):
+        if not event:
+            return
+        payload = dict(
+            kind=event.kind.value,
+            start_ms=event.start_ms - self.exam_start_ms,
+            end_ms=event.end_ms - self.exam_start_ms,
+            duration_ms=event.duration_ms,
+        )
+        if engine == "enhanced":
+            payload.update(
+                engine=engine, unobserved_ms=event.unobserved_ms, blinks=event.blinks
+            )
+        if engine != ("enhanced" if self.engine_mode == "enhanced" else "legacy"):
+            # 판정에 쓰지 않는 쪽의 결과는 종류를 나눠 남긴다. 같은 이탈을 두 번 세지 않는다.
+            payload.update(kind=f"compare_{event.kind.value}", engine=engine, reference_only=True)  # fmt: skip
+        self.store.append(self.attempt["id"], payload)
+
+    def _record_gaze_engine(self, changes):
+        events, uncertain = changes
+        for event in events:
+            self._record_departure(event, "enhanced")
+        for start, end in uncertain:
             self.store.append(
                 self.attempt["id"],
                 dict(
-                    kind=event.kind.value,
-                    start_ms=event.start_ms - self.exam_start_ms,
-                    end_ms=event.end_ms - self.exam_start_ms,
-                    duration_ms=event.duration_ms,
+                    kind="gaze_uncertain",
+                    start_ms=max(0, start - self.exam_start_ms),
+                    end_ms=max(0, end - self.exam_start_ms),
+                    duration_ms=end - start,
+                    reference_only=True,
                 ),
             )
 
@@ -102,6 +156,11 @@ class WebRuntime:
             raise ValueError("보정을 완료하고 집중 구역을 확인한 뒤 시작하세요.")
         self.exam_start_ms = self.now_ms()
         self.detector = DepartureDetector(self.zone, self.criteria)
+        self.eyes_lost_ms = None
+        if self.gaze_calibration:
+            self.gaze_engine = GazeEngine(
+                self.gaze_calibration, self.gaze_model, self.criteria
+            )
         self.phase = "exam"
         self.neuro = NeuroSession(self.neuro_result)
         self.neuro_frame = None
@@ -114,6 +173,11 @@ class WebRuntime:
                 start_ms=0,
                 zone=asdict(self.zone),
                 server_time=time.time(),
+                gaze_engine=dict(
+                    mode=self.engine_mode,
+                    available=self.gaze_engine is not None,
+                    **(self.gaze_engine.policy() if self.gaze_engine else {}),
+                ),
                 auxiliary_policy={
                     "version": 1,
                     "use": "supervisor_reference_only",
@@ -138,6 +202,7 @@ class WebRuntime:
             raise ValueError("시험 중에는 집중 구역을 바꿀 수 없습니다.")
         self.calibrator = Calibrator()
         self.neuro_calibration = NeuroCalibration(self.calibrator)
+        self._reset_gaze_engine()
         self.neuro_result = self.neuro = self.neuro_frame = self.auxiliary = None
         self.zone = None
         self.phase = "calibrating"
@@ -169,9 +234,10 @@ class WebRuntime:
         self.last_sample = pupil_sample(result, now, frame.shape[1], frame.shape[0])
         calibration_error = None
         if self.phase == "calibrating":
-            self.neuro_calibration.add(face, now, frame.shape[1], frame.shape[0])
+            self._collect_calibration(result, face, frame, now)
             if self.calibrator.done:
                 try:
+                    self._finish_gaze_calibration()
                     self.neuro_result = self.neuro_calibration.result()
                     self.zone = self.neuro_result.zone
                     self.neuro = NeuroSession(self.neuro_result)
@@ -180,22 +246,23 @@ class WebRuntime:
                     calibration_error = str(exc)
                     self.calibrator = Calibrator()
                     self.neuro_calibration = NeuroCalibration(self.calibrator)
+                    self._reset_gaze_engine()
         elif self.phase in ("ready", "exam"):
             self.neuro_frame = self.neuro.update(
                 face, now, frame.shape[1], frame.shape[0]
             )
             self.frame_times.append(now)
             if self.phase == "exam":
-                if previous_ms >= 0 and now - previous_ms > 1000:
-                    self._record_departure(self.detector.pause(now))
-                if face and (
-                    self.neuro_frame.eyes_closed
-                    or self.last_sample.x is None
-                    or self.last_sample.y is None
-                ):
-                    self._record_departure(self.detector.pause(now))
-                else:
-                    self._record_departure(self.detector.update(self.last_sample))
+                self._update_legacy(face, now, previous_ms)
+                if self.gaze_engine:
+                    sample = measure(
+                        self.gaze_model,
+                        result,
+                        frame,
+                        now,
+                        self.gaze_calibration.openings,
+                    )
+                    self._record_gaze_engine(self.gaze_engine.update(sample))
                 self._record_auxiliary()
             if (
                 self.phase == "exam"
@@ -225,6 +292,71 @@ class WebRuntime:
             )
             self.last_saved_ms = now
         return state
+
+    def _collect_calibration(self, result, face, frame, now):
+        """기존 5점 보정에 프레임을 넣고, 안정된 구간이면 새 엔진의 표본도 모은다."""
+        cal = self.calibrator
+        index, target, retries = cal.index, cal.target, cal.retries
+        height, width = frame.shape[:2]
+        self.neuro_calibration.add(face, now, width, height)
+        if not self.gaze_collector:
+            return
+        if cal.retries != retries:
+            self.gaze_collector.discard(index)
+        elapsed = cal.progress * getattr(cal, "point_ms", 2000)
+        if cal.index == index and elapsed >= getattr(cal, "settle_ms", SETTLE_MS):
+            self.gaze_collector.add(
+                index, target, measure(self.gaze_model, result, frame, now)
+            )
+
+    def _finish_gaze_calibration(self):
+        if not self.gaze_collector:
+            return
+        try:
+            self.gaze_calibration = self.gaze_collector.result()
+        except CalibrationError as exc:
+            if self.engine_mode == "enhanced":
+                raise
+            self.gaze_error = str(exc)  # shadow: 기존 판정은 그대로 진행한다
+
+    def _update_legacy(self, face, now, previous_ms):
+        """기존 집중 구역 판정. 깜빡임은 진행 중인 이탈을 끊지 않는다."""
+        if previous_ms >= 0 and now - previous_ms > 1000:
+            self._record_departure(self.detector.pause(now))
+        if face and (
+            self.neuro_frame.eyes_closed
+            or self.last_sample.x is None
+            or self.last_sample.y is None
+        ):
+            if self.eyes_lost_ms is None:
+                self.eyes_lost_ms = now
+            # 짧은 감음은 직전 상태를 유지하고, 길어지면 마지막 관측 시각에서 닫는다.
+            if now - self.eyes_lost_ms > ns.BLINK_MAX_MS:
+                self._record_departure(self.detector.pause(now))
+        else:
+            self.eyes_lost_ms = None
+            self._record_departure(self.detector.update(self.last_sample))
+
+    def _gaze_engine_summary(self):
+        if self.engine_mode == "legacy":
+            return None
+        data = dict(
+            mode=self.engine_mode,
+            available=self.gaze_engine is not None or self.gaze_calibration is not None,
+            error=self.gaze_error,
+        )
+        if self.gaze_engine:
+            data.update(self.gaze_engine.report())
+            for name, source in (
+                ("legacy", self.detector),
+                ("enhanced", self.gaze_engine.events),
+            ):
+                summary = source.summary(self.last_ms)
+                data[name] = dict(
+                    gaze=dict(count=summary.gaze.count, total_ms=summary.gaze.total_ms),
+                    seat=dict(count=summary.seat.count, total_ms=summary.seat.total_ms),
+                )
+        return data
 
     def _record_auxiliary(self):
         if self.phase != "exam" or not self.neuro:
@@ -284,6 +416,7 @@ class WebRuntime:
             low_sample_rate=fps is None or fps < 10,
             gaze_decoder_enabled=False,
             hmm_enabled=False,
+            gaze_engine=self._gaze_engine_summary(),
         )
         if output["low_sample_rate"]:
             output["blink_rate_per_min"] = None
@@ -322,7 +455,7 @@ class WebRuntime:
             criteria=self.criteria.as_dict(),
         )
         if self.detector:
-            state.update(summary_data(self.detector.summary(self.last_ms)))
+            state.update(summary_data(self.judge.summary(self.last_ms)))
         else:
             state.update(
                 level="normal",
@@ -352,6 +485,8 @@ class WebRuntime:
             # Only observed time contributes to gaze/seat counters. A missing connection is a separate event.
             end_ms = max(self.last_ms, self.exam_start_ms)
             self._record_departure(self.detector.finish(end_ms))
+            if self.gaze_engine:
+                self._record_gaze_engine(self.gaze_engine.finish())
             if reason not in ("submitted", "time_limit"):
                 self.store.append(
                     self.attempt["id"],
@@ -361,7 +496,7 @@ class WebRuntime:
                         reason=reason,
                     ),
                 )
-            summary = summary_data(self.detector.summary(end_ms))
+            summary = summary_data(self.judge.summary(end_ms))
         else:
             summary = dict(
                 level="normal",

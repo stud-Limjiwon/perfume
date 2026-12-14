@@ -1,0 +1,349 @@
+{
+ "synthetic": true,
+ "session_ms": 120000,
+ "sessions": 100,
+ "blinks_per_min": 17,
+ "chosen": {
+  "필터 없음": [],
+  "EMA": [
+   120
+  ],
+  "Kalman": [
+   1000,
+   1.0
+  ],
+  "One Euro": [
+   2.0,
+   0.0
+  ],
+  "2상태 HMM": [
+   500,
+   1
+  ],
+  "중앙값": [
+   400,
+   0.0
+  ],
+  "중앙값 + hysteresis": [
+   600,
+   -0.25
+  ]
+ },
+ "results": {
+  "기존 판정, 고치기 전 (깜빡임마다 닫힘)": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.5314401622718052,
+    "recall": 0.9703703703703703,
+    "f1": 0.6867627785058977,
+    "false_per_hour": 0.0,
+    "duplicate_rate": 0.8816793893129771,
+    "time_recall": 0.8590826604454829,
+    "start_error_ms": 225.6946564885496,
+    "end_error_ms": 284.7480916030534
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.5199203187250996,
+    "recall": 0.9666666666666667,
+    "f1": 0.6761658031088082,
+    "false_per_hour": 0.3,
+    "duplicate_rate": 0.9195402298850575,
+    "time_recall": 0.8503306999344928,
+    "start_error_ms": 247.49425287356323,
+    "end_error_ms": 309.1111111111111
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.4868913857677903,
+    "recall": 0.9629629629629629,
+    "f1": 0.6467661691542289,
+    "false_per_hour": 0.8999999999999999,
+    "duplicate_rate": 1.0423076923076924,
+    "time_recall": 0.8215104044624679,
+    "start_error_ms": 296.48846153846154,
+    "end_error_ms": 344.2576923076923
+   }
+  },
+  "기존 판정, 깜빡임 수정": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9,
+    "recall": 1.0,
+    "f1": 0.9473684210526316,
+    "false_per_hour": 0.3,
+    "duplicate_rate": 0.10740740740740741,
+    "time_recall": 0.9867697221276768,
+    "start_error_ms": 69.25185185185185,
+    "end_error_ms": 62.14074074074074
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.8359133126934984,
+    "recall": 1.0,
+    "f1": 0.9106239460370995,
+    "false_per_hour": 0.8999999999999999,
+    "duplicate_rate": 0.18518518518518517,
+    "time_recall": 0.9804538978464739,
+    "start_error_ms": 90.92222222222222,
+    "end_error_ms": 75.86666666666666
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.6870229007633588,
+    "recall": 1.0,
+    "f1": 0.8144796380090498,
+    "false_per_hour": 2.4,
+    "duplicate_rate": 0.42592592592592593,
+    "time_recall": 0.9570549034296898,
+    "start_error_ms": 133.21481481481482,
+    "end_error_ms": 112.4037037037037
+   }
+  },
+  "재구성기 + 필터 없음": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.967741935483871,
+    "recall": 1.0,
+    "f1": 0.9836065573770492,
+    "false_per_hour": 2.6999999999999997,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9889971932837213,
+    "start_error_ms": 68.85555555555555,
+    "end_error_ms": 85.13703703703703
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.8206686930091185,
+    "recall": 1.0,
+    "f1": 0.9015025041736227,
+    "false_per_hour": 17.7,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9911961582821506,
+    "start_error_ms": 107.74074074074075,
+    "end_error_ms": 150.73703703703703
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.5432595573440644,
+    "recall": 1.0,
+    "f1": 0.7040417209908736,
+    "false_per_hour": 67.8,
+    "duplicate_rate": 0.003703703703703704,
+    "time_recall": 0.9916340128631186,
+    "start_error_ms": 171.04444444444445,
+    "end_error_ms": 218.67777777777778
+   }
+  },
+  "재구성기 + EMA": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9507042253521126,
+    "recall": 1.0,
+    "f1": 0.9747292418772564,
+    "false_per_hour": 4.2,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9871539851323284,
+    "start_error_ms": 73.75925925925925,
+    "end_error_ms": 166.57407407407408
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.9246575342465754,
+    "recall": 1.0,
+    "f1": 0.9608540925266905,
+    "false_per_hour": 6.6,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9875353975212185,
+    "start_error_ms": 92.27037037037037,
+    "end_error_ms": 193.27037037037036
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.7627118644067796,
+    "recall": 1.0,
+    "f1": 0.8653846153846153,
+    "false_per_hour": 24.9,
+    "duplicate_rate": 0.003703703703703704,
+    "time_recall": 0.9880234229395892,
+    "start_error_ms": 110.67407407407407,
+    "end_error_ms": 254.27407407407406
+   }
+  },
+  "재구성기 + Kalman": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9608540925266904,
+    "recall": 1.0,
+    "f1": 0.9800362976406534,
+    "false_per_hour": 3.3,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9875462298611123,
+    "start_error_ms": 79.71111111111111,
+    "end_error_ms": 150.3962962962963
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.8881578947368421,
+    "recall": 1.0,
+    "f1": 0.9407665505226481,
+    "false_per_hour": 9.6,
+    "duplicate_rate": 0.007407407407407408,
+    "time_recall": 0.9876260471024346,
+    "start_error_ms": 99.6037037037037,
+    "end_error_ms": 167.40740740740742
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.7377049180327869,
+    "recall": 1.0,
+    "f1": 0.8490566037735848,
+    "false_per_hour": 27.299999999999997,
+    "duplicate_rate": 0.018518518518518517,
+    "time_recall": 0.9863694956747607,
+    "start_error_ms": 124.28888888888889,
+    "end_error_ms": 194.3037037037037
+   }
+  },
+  "재구성기 + One Euro": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9473684210526315,
+    "recall": 1.0,
+    "f1": 0.972972972972973,
+    "false_per_hour": 4.5,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9878979958460827,
+    "start_error_ms": 72.77777777777777,
+    "end_error_ms": 166.8111111111111
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.9215017064846417,
+    "recall": 1.0,
+    "f1": 0.9591474245115453,
+    "false_per_hour": 6.8999999999999995,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9883358504270507,
+    "start_error_ms": 90.95925925925926,
+    "end_error_ms": 198.16296296296295
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.7648725212464589,
+    "recall": 1.0,
+    "f1": 0.8667736757624398,
+    "false_per_hour": 24.599999999999998,
+    "duplicate_rate": 0.003703703703703704,
+    "time_recall": 0.9887765556237803,
+    "start_error_ms": 110.31481481481481,
+    "end_error_ms": 252.4037037037037
+   }
+  },
+  "재구성기 + 2상태 HMM": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9574468085106383,
+    "recall": 1.0,
+    "f1": 0.9782608695652174,
+    "false_per_hour": 3.5999999999999996,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9885473661165548,
+    "start_error_ms": 62.111111111111114,
+    "end_error_ms": 99.2
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.9342560553633218,
+    "recall": 1.0,
+    "f1": 0.9660107334525938,
+    "false_per_hour": 5.7,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9888187447370507,
+    "start_error_ms": 78.27037037037037,
+    "end_error_ms": 136.4925925925926
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.7692307692307693,
+    "recall": 1.0,
+    "f1": 0.8695652173913044,
+    "false_per_hour": 23.7,
+    "duplicate_rate": 0.007407407407407408,
+    "time_recall": 0.9888278667074875,
+    "start_error_ms": 118.07037037037037,
+    "end_error_ms": 193.0037037037037
+   }
+  },
+  "재구성기 + 중앙값": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9926470588235294,
+    "recall": 1.0,
+    "f1": 0.996309963099631,
+    "false_per_hour": 0.6,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9668707137428756,
+    "start_error_ms": 208.25555555555556,
+    "end_error_ms": 227.45185185185184
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.9540636042402827,
+    "recall": 1.0,
+    "f1": 0.9764918625678118,
+    "false_per_hour": 3.9,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9690463036920606,
+    "start_error_ms": 201.4,
+    "end_error_ms": 249.83703703703705
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.8411214953271028,
+    "recall": 1.0,
+    "f1": 0.9137055837563453,
+    "false_per_hour": 14.7,
+    "duplicate_rate": 0.007407407407407408,
+    "time_recall": 0.969945387903241,
+    "start_error_ms": 210.04074074074074,
+    "end_error_ms": 288.6185185185185
+   }
+  },
+  "재구성기 + 중앙값 + hysteresis": {
+   "0.5": {
+    "events": 270,
+    "precision": 0.9745454545454545,
+    "recall": 0.9925925925925926,
+    "f1": 0.98348623853211,
+    "false_per_hour": 2.1,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9507852591238234,
+    "start_error_ms": 307.6044776119403,
+    "end_error_ms": 334.7350746268657
+   },
+   "1.0": {
+    "events": 270,
+    "precision": 0.9337979094076655,
+    "recall": 0.9925925925925926,
+    "f1": 0.9622980251346499,
+    "false_per_hour": 5.7,
+    "duplicate_rate": 0.0,
+    "time_recall": 0.9533741883584274,
+    "start_error_ms": 293.1529850746269,
+    "end_error_ms": 362.7761194029851
+   },
+   "1.5": {
+    "events": 270,
+    "precision": 0.7859237536656891,
+    "recall": 0.9925925925925926,
+    "f1": 0.8772504091653027,
+    "false_per_hour": 21.3,
+    "duplicate_rate": 0.007462686567164179,
+    "time_recall": 0.9550366674705403,
+    "start_error_ms": 293.18283582089555,
+    "end_error_ms": 418.68283582089555
+   }
+  }
+ }
+}

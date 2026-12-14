@@ -20,7 +20,7 @@
 | 폴더 구조·가상환경·패키지 설치 | 완료 |
 | VS Code 인터프리터·디버깅·포맷팅 설정 | 작성 완료 |
 | 웹캠 입력·영상 표시·Q 종료·리소스 해제 코드 | 구현 완료 |
-| 패키지·프로젝트 import·검출·종료 처리 자동 테스트 | 231개 통과 (2026-12-12) |
+| 패키지·프로젝트 import·검출·종료 처리 자동 테스트 | 294개 통과 (2026-12-14) |
 | 실제 웹캠 장치 열기·640×480 프레임 수신 | 확인 완료 |
 | 실제 웹캠 랜드마크 추론·미검출 후 복귀 | 60프레임 처리, 33프레임에서 478개 랜드마크 검출 |
 | 실제 미리보기 영상 내용·Q 키 종료 | 최종 수동 확인 필요 |
@@ -30,9 +30,10 @@
 | 웹 시험 화면·응시하기/감독하기(계정 없음) | 구현. 실제 브라우저 카메라 전체 흐름 확인은 별도 |
 | 서버 저장·HMAC 체인·단계별 검토 | 구현. 기록·키 저장 범위는 웹 안내 참고 |
 | 눈 감음·머리 방향·자세 변화 | 웹 보조 지표 통합. 사람 대상 오탐·민감도는 실측 확인 필요 |
+| 머리 자세 보정 시선 엔진 | 웹 서비스에 통합. 기본은 비교용(`shadow`), `--gaze-engine enhanced`로 판정에 사용. [설명](docs/gaze_engine.md) · [평가](docs/evaluation/gaze-engine-v1/README.md) |
 | 공개 데이터 평가 | MPIIFaceGaze 15명·1,500장 독립 정지영상 실측. 얼굴 검출률 99.73%, 눈꼬리 평균 NME 4.04% |
 
-웹 서비스는 카메라 영상을 저장하지 않으며 이벤트와 보조 지표를 서버에 기록합니다. Google 공식 Face Landmarker 모델로 랜드마크를 검출하고 눈 안의 상대 위치·5점 보정 범위를 계산합니다. 별도로 공개 MPIIFaceGaze 표본을 내려받아 오프라인 평가했으며, 원본 표본과 개별 결과는 Git에서 제외합니다. 시선 추정 모델 학습은 진행하지 않았습니다. 초기 환경 검증은 [환경 구축 보고서](docs/setup_report.md), 현재 검출 기능은 [랜드마크 안내](docs/landmarks.md)를 참고하세요.
+웹 서비스는 카메라 영상을 저장하지 않으며 이벤트와 보조 지표를 서버에 기록합니다. Google 공식 Face Landmarker 모델로 랜드마크를 검출하고 눈 안의 상대 위치·5점 보정 범위를 계산합니다. 별도로 공개 MPIIFaceGaze 표본을 내려받아 오프라인 평가했으며, 원본 표본은 Git에서 제외합니다. 시선 엔진의 가중치(`config/gaze_model_v1.npz`)는 같은 공개 데이터 15명으로 학습했으며 CC BY-NC-SA 4.0을 따릅니다. 초기 환경 검증은 [환경 구축 보고서](docs/setup_report.md), 현재 검출 기능은 [랜드마크 안내](docs/landmarks.md)를 참고하세요.
 
 ## 기술 구성
 
@@ -204,6 +205,14 @@ cd C:\perfume
 
 터미널의 **공유 주소(`https://…trycloudflare.com`)**를 감독관과 응시자가 모두 사용합니다. 감독관은 시험을 개설하고 시험번호·응시 비밀번호를 전달합니다. PC와 터미널을 켜둬야 하며, Ctrl+C로 서버와 공유 연결을 함께 종료합니다. 다시 실행하면 공유 주소가 바뀝니다. 최초 실행에 필요한 Cloudflare 실행 파일은 공식 배포본을 검증한 뒤 `logs/tools`에 보관하며 Git에는 포함하지 않습니다. 현재 PC에는 준비되어 있습니다. 자세한 조건과 오류 해결은 [무료 공유 안내](docs/web_service.md#무료-임시-주소로-다른-pc와-접속)를 참고하세요.
 
+시선 판정 방식은 실행할 때 고릅니다.
+
+```powershell
+.\.venv\Scripts\python.exe exam.py                          # 기존 판정 + 새 엔진 비교 (기본)
+.\.venv\Scripts\python.exe exam.py --gaze-engine enhanced   # 새 엔진이 판정
+.\.venv\Scripts\python.exe exam.py --gaze-engine legacy     # 기존 판정만
+```
+
 실행·입장 방식·데이터 저장·키 관리·팀원 담당 범위는 [웹 서비스 안내](docs/web_service.md)를 참고하세요. 집중 구역 미리보기는 눈 안의 동공 위치 범위이며 화면 ROI와는 다릅니다.
 
 기존 Tkinter 화면은 다음 명령으로 유지합니다. 기존 기록은 `logs/sessions/`에 그대로 남으며 웹 DB에 자동으로 가져오지 않습니다.
@@ -270,6 +279,10 @@ cd C:\perfume
 | `src/features.py` | 눈 안에서 동공 상대 위치 계산 | 임시 구현 (MediaPipe). OpenCV 방식 비교 예정 |
 | `src/calibration.py` | 5점 보정으로 집중 구역 설정 | 임시 구현. 기준 근거 조정 예정 |
 | `src/attention_detection.py` | 집중 구역·자리 이탈 판정, 부정행위 의심 표시 | 구현 |
+| `src/gaze_geometry.py`, `gaze_model.py` | 눈 특징·머리 자세·시선 회귀·개인 보정 | 구현 |
+| `src/gaze_state.py`, `gaze_engine.py` | 상태 판정·이벤트 재구성·실시간 엔진 | 구현 |
+| `training/gaze_dataset.py`, `evaluate_gaze.py`, `evaluate_temporal.py`, `replay_exam.py` | 시선 엔진 학습·참가자 독립 평가·합성 시계열·실제 경로 재생 | 구현 |
+| `training/webcam_experiment.py` | 통제된 웹캠 실험 진행·정답 표시·분석 | 도구 구현. 사람 대상 결과는 미측정 |
 | `src/session_log.py` | 패스워드 키·체인값 기록과 위·변조 검증 | 구현 |
 | `src/report.py` | 결과 화면 의심 정황 목록(빨강·노랑), 명령줄 조회 | 구현 |
 | `src/exam_app.py`, `exam.py` | 시험 감독 화면 1·보정·2·3 (Tkinter) | 구현 |
@@ -342,6 +355,7 @@ GitHub에서 `main`을 대상으로 PR을 만들고 다른 팀원 1명 이상이
 ## 관련 문서
 
 - [판정 규칙](docs/detection_rules.md)
+- [머리 자세 보정 시선 엔진](docs/gaze_engine.md)
 - [환경 구축 및 검증 보고서](docs/setup_report.md)
 - [필수 패키지 목록](requirements.txt)
 - [고정 패키지 버전](requirements-lock.txt)

@@ -109,7 +109,7 @@ class FaceLandmarkDetector:
             min_face_presence_confidence=MIN_FACE_PRESENCE_CONFIDENCE,
             min_tracking_confidence=MIN_TRACKING_CONFIDENCE,
             output_face_blendshapes=False,
-            output_facial_transformation_matrixes=False,
+            output_facial_transformation_matrixes=True,  # 시선 엔진의 머리 자세
         )
         self._landmarker = vision.FaceLandmarker.create_from_options(options)
         self._last_timestamp_ms = -1

@@ -749,6 +749,7 @@ function renderAuxiliary(aux) {
   const valid = aux && typeof aux === "object" && !Array.isArray(aux);
   $("auxiliary-panel").hidden = !valid;
   $("auxiliary-values").replaceChildren();
+  renderGazeEngine(valid ? aux.gaze_engine : null);
   if (!valid) return;
   const count = (v) =>
     Number.isFinite(v) && v >= 0 ? `${v}회` : "측정값 없음";
@@ -784,6 +785,75 @@ function renderAuxiliary(aux) {
   $("auxiliary-quality").textContent = aux.low_sample_rate
     ? "측정 속도가 낮거나 표본이 부족해 짧은 깜빡임·빠른 시선 이동은 누락될 수 있습니다. 눈 감음 비율은 관측 가능한 시간만 계산합니다."
     : "웹캠·조명·통신 상태에 따라 측정이 누락될 수 있습니다. 이 값은 인지 상태나 부정행위 확률을 뜻하지 않습니다.";
+}
+
+const engineStates = {
+  N: ["화면 안", "on"],
+  F: ["화면 밖", "off"],
+  C: ["눈 감음", "closed"],
+  U: ["판정 보류", "uncertain"],
+  M: ["얼굴 미검출", "missing"],
+};
+function renderGazeEngine(engine) {
+  const valid = engine && typeof engine === "object" && !Array.isArray(engine);
+  $("gaze-engine").hidden = !valid;
+  if (!valid) return;
+  const judging = engine.mode === "enhanced";
+  $("gaze-engine-mode").textContent = !engine.available
+    ? `사용하지 않음 · ${engine.error || "보정 전입니다."}`
+    : judging
+      ? "이 엔진이 시선 이탈과 얼굴 미검출을 판정합니다. 기존 판정은 비교용입니다."
+      : "비교용입니다. 위의 판정은 기존 방식이 했습니다.";
+  const recent = typeof engine.recent === "string" ? engine.recent : "";
+  $("gaze-engine-strip").replaceChildren(
+    ...[...recent].map((code) => {
+      const [label, name] = engineStates[code] || engineStates.U;
+      const cell = node("span", null, `state-${name}`);
+      cell.title = label;
+      return cell;
+    }),
+  );
+  const seen = [...new Set(recent)].filter((code) => engineStates[code]);
+  $("gaze-engine-strip").setAttribute(
+    "aria-label",
+    `최근 상태: ${seen.map((code) => `${engineStates[code][0]} ${[...recent].filter((c) => c === code).length}초`).join(", ") || "기록 없음"}`,
+  );
+  $("gaze-engine-legend").replaceChildren(
+    ...(seen.length ? [node("span", `마지막 ${recent.length}초`)] : []),
+    ...seen.map((code) => {
+      const [label, name] = engineStates[code];
+      const item = node("span");
+      item.append(node("i", null, `state-${name}`), label);
+      return item;
+    }),
+  );
+  const metric = (m) =>
+    m && Number.isFinite(m.count) && Number.isFinite(m.total_ms)
+      ? `${m.count}회 · ${(m.total_ms / 1000).toFixed(1)}초`
+      : "측정값 없음";
+  const entries = [
+    ["시선 이탈: 새 엔진", metric(engine.enhanced?.gaze)],
+    ["시선 이탈: 기존", metric(engine.legacy?.gaze)],
+    [
+      "시선을 판정한 시간 비율",
+      Number.isFinite(engine.coverage)
+        ? `${(engine.coverage * 100).toFixed(1)}%`
+        : "측정값 없음",
+    ],
+    [
+      "판정 보류 시간",
+      Number.isFinite(engine.uncertain_ms)
+        ? `${(engine.uncertain_ms / 1000).toFixed(1)}초`
+        : "측정값 없음",
+    ],
+  ];
+  $("gaze-engine-values").replaceChildren(
+    ...(engine.available ? entries : []).map(([label, value]) => {
+      const entry = node("div");
+      entry.append(node("dt", label), node("dd", value));
+      return entry;
+    }),
+  );
 }
 
 async function showResult(id) {
@@ -832,10 +902,18 @@ async function showResult(id) {
       eye_closure: "긴 눈 감음",
       head_turn: "머리 방향 변화",
       posture_change: "보정 자세 변화",
+      compare_gaze: "시선 이탈 (비교용 판정)",
+      compare_seat: "얼굴 미검출 구간 (비교용 판정)",
+      gaze_uncertain: "시선 판정 보류",
     };
-    const isAuxiliary = ["eye_closure", "head_turn", "posture_change"].includes(
-      p.kind,
-    );
+    const isAuxiliary = [
+      "eye_closure",
+      "head_turn",
+      "posture_change",
+      "compare_gaze",
+      "compare_seat",
+      "gaze_uncertain",
+    ].includes(p.kind);
     const level =
       p.kind === "connection_lost"
         ? "review"

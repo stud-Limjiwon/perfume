@@ -1,0 +1,668 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="972pt" height="662.4pt" viewBox="0 0 972 662.4" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-13T22:23:42.036784</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 662.4
+L 972 662.4
+L 972 0
+L 0 0
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 161.54 273.171703
+L 525.078926 273.171703
+L 525.078926 35.4
+L 161.54 35.4
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 161.54 70.054206
+L 465.312223 70.054206
+L 465.312223 46.207805
+L 161.54 46.207805
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #b8bec6"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 161.54 108.516145
+L 380.710497 108.516145
+L 380.710497 84.669743
+L 161.54 84.669743
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 161.54 146.978083
+L 363.253815 146.978083
+L 363.253815 123.131681
+L 161.54 123.131681
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #b8bec6"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 161.54 185.440022
+L 337.402052 185.440022
+L 337.402052 161.59362
+L 161.54 161.59362
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #b8bec6"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 161.54 223.90196
+L 345.178213 223.90196
+L 345.178213 200.055558
+L 161.54 200.055558
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #b8bec6"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 161.54 262.363898
+L 318.082025 262.363898
+L 318.082025 238.517497
+L 161.54 238.517497
+z
+" clip-path="url(#p02a0ff6a64)" style="fill: #257de0"/>
+   </g>
+   <g id="matplotlib.axis_1"/>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="62.85499" transform="rotate(-0 158.04 62.85499)">항상 평균만 답하기</text>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="101.290288" transform="rotate(-0 158.04 101.290288)">기존 특징 (눈꺼풀 기준)</text>
+     </g>
+    </g>
+    <g id="ytick_3">
+     <g id="line2d_3"/>
+     <g id="text_3">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="139.752226" transform="rotate(-0 158.04 139.752226)">눈꼬리 기준</text>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_4"/>
+     <g id="text_4">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="178.214165" transform="rotate(-0 158.04 178.214165)">눈꼬리 + 머리 자세</text>
+     </g>
+    </g>
+    <g id="ytick_5">
+     <g id="line2d_5"/>
+     <g id="text_5">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="216.676103" transform="rotate(-0 158.04 216.676103)">눈 영상까지, 한쪽 눈</text>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_6"/>
+     <g id="text_6">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="158.04" y="255.138041" transform="rotate(-0 158.04 255.138041)">눈 영상까지, 양쪽 눈 (새 엔진)</text>
+     </g>
+    </g>
+   </g>
+   <g id="LineCollection_1">
+    <path d="M 449.185938 58.131006
+L 484.097564 58.131006
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+    <path d="M 365.744324 96.592944
+L 395.548081 96.592944
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+    <path d="M 346.40988 135.054882
+L 380.011432 135.054882
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+    <path d="M 323.510772 173.516821
+L 352.853442 173.516821
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+    <path d="M 332.494041 211.978759
+L 357.005871 211.978759
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+    <path d="M 306.77045 250.440698
+L 330.193073 250.440698
+" clip-path="url(#p02a0ff6a64)" style="fill: none; stroke: #666666; stroke-width: 1.2"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 161.54 273.171703
+L 161.54 35.4
+" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="488.136885" y="61.428857" transform="rotate(-0 488.136885 61.428857)">11.3°</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="399.587402" y="99.890796" transform="rotate(-0 399.587402 99.890796)">8.1°</text>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="384.050754" y="138.352734" transform="rotate(-0 384.050754 138.352734)">7.5°</text>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="356.892764" y="176.814672" transform="rotate(-0 356.892764 176.814672)">6.5°</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="361.045192" y="215.276611" transform="rotate(-0 361.045192 215.276611)">6.8°</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="334.232395" y="253.738549" transform="rotate(-0 334.232395 253.738549)">5.8°</text>
+   </g>
+   <g id="text_13">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="161.54" y="23.4" transform="rotate(-0 161.54 23.4)">처음 보는 사람의 시선 각도 오차</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_10">
+    <path d="M 596.581074 273.171703
+L 960.12 273.171703
+L 960.12 35.4
+L 596.581074 35.4
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="xtick_1">
+     <g id="line2d_7"/>
+     <g id="text_14">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(627.845308 285.469555)">0–5°</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(604.241714 297.066391)">27,511장·15명</text>
+     </g>
+    </g>
+    <g id="xtick_2">
+     <g id="line2d_8"/>
+     <g id="text_15">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(709.359947 285.469555)">5–10°</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(691.814947 297.066391)">8,064장·15명</text>
+     </g>
+    </g>
+    <g id="xtick_3">
+     <g id="line2d_9"/>
+     <g id="text_16">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(790.874587 285.469555)">10–15°</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(776.358884 297.066391)">1,637장·13명</text>
+     </g>
+    </g>
+    <g id="xtick_4">
+     <g id="line2d_10"/>
+     <g id="text_17">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(869.02907 286.066391)">15° 이상*</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(868.164539 297.663227)">353장·5명</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_4">
+    <g id="ytick_7">
+     <g id="line2d_11">
+      <path d="M 596.581074 273.171703
+L 960.12 273.171703
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_12"/>
+     <g id="text_18">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="277.570629" transform="rotate(-0 593.081074 277.570629)">0.0</text>
+     </g>
+    </g>
+    <g id="ytick_8">
+     <g id="line2d_13">
+      <path d="M 596.581074 240.661147
+L 960.12 240.661147
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_14"/>
+     <g id="text_19">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="245.060073" transform="rotate(-0 593.081074 245.060073)">2.5</text>
+     </g>
+    </g>
+    <g id="ytick_9">
+     <g id="line2d_15">
+      <path d="M 596.581074 208.150592
+L 960.12 208.150592
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_16"/>
+     <g id="text_20">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="212.549517" transform="rotate(-0 593.081074 212.549517)">5.0</text>
+     </g>
+    </g>
+    <g id="ytick_10">
+     <g id="line2d_17">
+      <path d="M 596.581074 175.640036
+L 960.12 175.640036
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_18"/>
+     <g id="text_21">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="180.038962" transform="rotate(-0 593.081074 180.038962)">7.5</text>
+     </g>
+    </g>
+    <g id="ytick_11">
+     <g id="line2d_19">
+      <path d="M 596.581074 143.12948
+L 960.12 143.12948
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_20"/>
+     <g id="text_22">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="147.528406" transform="rotate(-0 593.081074 147.528406)">10.0</text>
+     </g>
+    </g>
+    <g id="ytick_12">
+     <g id="line2d_21">
+      <path d="M 596.581074 110.618924
+L 960.12 110.618924
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_22"/>
+     <g id="text_23">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="115.01785" transform="rotate(-0 593.081074 115.01785)">12.5</text>
+     </g>
+    </g>
+    <g id="ytick_13">
+     <g id="line2d_23">
+      <path d="M 596.581074 78.108369
+L 960.12 78.108369
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_24"/>
+     <g id="text_24">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="82.507295" transform="rotate(-0 593.081074 82.507295)">15.0</text>
+     </g>
+    </g>
+    <g id="ytick_14">
+     <g id="line2d_25">
+      <path d="M 596.581074 45.597813
+L 960.12 45.597813
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linecap: square"/>
+     </g>
+     <g id="line2d_26"/>
+     <g id="text_25">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #666666" x="593.081074" y="49.996739" transform="rotate(-0 593.081074 49.996739)">17.5</text>
+     </g>
+    </g>
+    <g id="text_26">
+     <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #666666" x="566.296895" y="154.285852" transform="rotate(-90 566.296895 154.285852)">각도 오차 (°)</text>
+    </g>
+   </g>
+   <g id="LineCollection_2">
+    <path d="M 635.471285 181.877887
+L 635.471285 169.146584
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #f47230; stroke-width: 1.2"/>
+    <path d="M 720.015221 160.399262
+L 720.015221 144.2423
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #f47230; stroke-width: 1.2"/>
+    <path d="M 804.559157 140.640114
+L 804.559157 117.25437
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #f47230; stroke-width: 1.2"/>
+    <path d="M 889.103094 89.746793
+L 889.103094 43.544191
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #f47230; stroke-width: 1.2"/>
+   </g>
+   <g id="LineCollection_3">
+    <path d="M 642.2348 206.428009
+L 642.2348 194.472607
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #257de0; stroke-width: 1.2"/>
+    <path d="M 726.778736 197.596208
+L 726.778736 184.89246
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #257de0; stroke-width: 1.2"/>
+    <path d="M 811.322672 194.333291
+L 811.322672 180.792858
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #257de0; stroke-width: 1.2"/>
+    <path d="M 895.866608 172.787402
+L 895.866608 94.195309
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #257de0; stroke-width: 1.2"/>
+   </g>
+   <g id="line2d_27">
+    <path d="M 635.471285 175.615226
+L 720.015221 152.789309
+L 804.559157 129.362572
+L 889.103094 67.91292
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #f47230; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="m8c5f0dd865" d="M 0 4
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427
+C 3.578535 2.078319 4 1.060812 4 0
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427
+C 2.078319 -3.578535 1.060812 -4 0 -4
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427
+C -3.578535 -2.078319 -4 -1.060812 -4 0
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427
+C -2.078319 3.578535 -1.060812 4 0 4
+z
+" style="stroke: #f47230"/>
+    </defs>
+    <g clip-path="url(#pf7703779a6)">
+     <use xlink:href="#m8c5f0dd865" x="635.471285" y="175.615226" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#m8c5f0dd865" x="720.015221" y="152.789309" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#m8c5f0dd865" x="804.559157" y="129.362572" style="fill: #f47230; stroke: #f47230"/>
+     <use xlink:href="#m8c5f0dd865" x="889.103094" y="67.91292" style="fill: #f47230; stroke: #f47230"/>
+    </g>
+   </g>
+   <g id="line2d_28">
+    <path d="M 642.2348 200.606861
+L 726.778736 191.311358
+L 811.322672 187.799008
+L 895.866608 133.145193
+" clip-path="url(#pf7703779a6)" style="fill: none; stroke: #257de0; stroke-width: 2; stroke-linecap: square"/>
+    <defs>
+     <path id="mac2faa06ea" d="M 0 4
+C 1.060812 4 2.078319 3.578535 2.828427 2.828427
+C 3.578535 2.078319 4 1.060812 4 0
+C 4 -1.060812 3.578535 -2.078319 2.828427 -2.828427
+C 2.078319 -3.578535 1.060812 -4 0 -4
+C -1.060812 -4 -2.078319 -3.578535 -2.828427 -2.828427
+C -3.578535 -2.078319 -4 -1.060812 -4 0
+C -4 1.060812 -3.578535 2.078319 -2.828427 2.828427
+C -2.078319 3.578535 -1.060812 4 0 4
+z
+" style="stroke: #257de0"/>
+    </defs>
+    <g clip-path="url(#pf7703779a6)">
+     <use xlink:href="#mac2faa06ea" x="642.2348" y="200.606861" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#mac2faa06ea" x="726.778736" y="191.311358" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#mac2faa06ea" x="811.322672" y="187.799008" style="fill: #257de0; stroke: #257de0"/>
+     <use xlink:href="#mac2faa06ea" x="895.866608" y="133.145193" style="fill: #257de0; stroke: #257de0"/>
+    </g>
+   </g>
+   <g id="patch_11">
+    <path d="M 596.581074 273.171703
+L 596.581074 35.4
+" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 596.581074 273.171703
+L 960.12 273.171703
+" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_27">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #191919" transform="translate(905.166441 66.009189)">기존 특징</text>
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #191919" transform="translate(905.166441 77.009189)">15.8°</text>
+   </g>
+   <g id="text_28">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #191919" x="628.70777" y="178.913078" transform="rotate(-0 628.70777 178.913078)">7.5°</text>
+   </g>
+   <g id="text_29">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #191919" transform="translate(905.166441 131.241463)">새 엔진</text>
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #191919" transform="translate(905.166441 142.241463)">10.8°</text>
+   </g>
+   <g id="text_30">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: end; fill: #191919" x="628.70777" y="203.904713" transform="rotate(-0 628.70777 203.904713)">5.6°</text>
+   </g>
+   <g id="text_31">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="596.581074" y="23.4" transform="rotate(-0 596.581074 23.4)">고개를 돌린 정도별 오차</text>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_13">
+    <path d="M 161.54 594.087703
+L 525.078926 594.087703
+L 525.078926 356.316
+L 161.54 356.316
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 178.064497 594.087703
+L 243.393902 594.087703
+L 243.393902 444.513374
+L 178.064497 444.513374
+z
+" clip-path="url(#p08575f126b)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_15">
+    <path d="M 370.209806 594.087703
+L 435.539212 594.087703
+L 435.539212 408.32856
+L 370.209806 408.32856
+z
+" clip-path="url(#p08575f126b)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_16">
+    <path d="M 251.079714 594.087703
+L 316.40912 594.087703
+L 316.40912 555.374417
+L 251.079714 555.374417
+z
+" clip-path="url(#p08575f126b)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 443.225024 594.087703
+L 508.554429 594.087703
+L 508.554429 416.324162
+L 443.225024 416.324162
+z
+" clip-path="url(#p08575f126b)" style="fill: #257de0"/>
+   </g>
+   <g id="matplotlib.axis_5">
+    <g id="xtick_5">
+     <g id="line2d_29"/>
+     <g id="text_32">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(212.303214 606.982391)">화면을 보는데</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(223.303214 618.579227)">이탈로 봄</text>
+     </g>
+    </g>
+    <g id="xtick_6">
+     <g id="line2d_30"/>
+     <g id="text_33">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(417.382118 606.982391)">이탈인데</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(409.948524 618.579227)">화면으로 봄</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_6"/>
+   <g id="patch_18">
+    <path d="M 161.54 594.087703
+L 525.078926 594.087703
+" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_34">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="210.729199" y="442.311225" transform="rotate(-0 210.729199 442.311225)">33.0%</text>
+   </g>
+   <g id="text_35">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="402.874509" y="406.126412" transform="rotate(-0 402.874509 406.126412)">41.0%</text>
+   </g>
+   <g id="text_36">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="283.744417" y="553.172268" transform="rotate(-0 283.744417 553.172268)">8.5%</text>
+   </g>
+   <g id="text_37">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="475.889727" y="414.122014" transform="rotate(-0 475.889727 414.122014)">39.2%</text>
+   </g>
+   <g id="text_38">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="161.54" y="344.316" transform="rotate(-0 161.54 344.316)">사진 한 장의 화면 안/밖 판정 오류</text>
+   </g>
+   <g id="legend_1">
+    <g id="patch_19">
+     <path d="M 386.563301 373.856625
+L 406.563301 373.856625
+L 406.563301 366.856625
+L 386.563301 366.856625
+z
+" style="fill: #f47230"/>
+    </g>
+    <g id="text_39">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start" x="414.563301" y="373.856625" transform="rotate(-0 414.563301 373.856625)">기존</text>
+    </g>
+    <g id="patch_20">
+     <path d="M 454.563301 373.856625
+L 474.563301 373.856625
+L 474.563301 366.856625
+L 454.563301 366.856625
+z
+" style="fill: #257de0"/>
+    </g>
+    <g id="text_40">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start" x="482.563301" y="373.856625" transform="rotate(-0 482.563301 373.856625)">새 엔진</text>
+    </g>
+   </g>
+  </g>
+  <g id="axes_4">
+   <g id="patch_21">
+    <path d="M 596.581074 594.087703
+L 960.12 594.087703
+L 960.12 356.316
+L 596.581074 356.316
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 613.105571 594.087703
+L 654.416812 594.087703
+L 654.416812 408.32856
+L 613.105571 408.32856
+z
+" clip-path="url(#p66baeef287)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 734.609223 594.087703
+L 775.920464 594.087703
+L 775.920464 492.915313
+L 734.609223 492.915313
+z
+" clip-path="url(#p66baeef287)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 856.112874 594.087703
+L 897.424116 594.087703
+L 897.424116 496.23244
+L 856.112874 496.23244
+z
+" clip-path="url(#p66baeef287)" style="fill: #f47230"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 659.276958 594.087703
+L 700.5882 594.087703
+L 700.5882 536.037971
+L 659.276958 536.037971
+z
+" clip-path="url(#p66baeef287)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 780.78061 594.087703
+L 822.091852 594.087703
+L 822.091852 519.452333
+L 780.78061 519.452333
+z
+" clip-path="url(#p66baeef287)" style="fill: #257de0"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 902.284262 594.087703
+L 943.595503 594.087703
+L 943.595503 557.5993
+L 902.284262 557.5993
+z
+" clip-path="url(#p66baeef287)" style="fill: #257de0"/>
+   </g>
+   <g id="matplotlib.axis_7">
+    <g id="xtick_7">
+     <g id="line2d_31"/>
+     <g id="text_41">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(627.413292 606.982391)">없는 이탈을</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(645.846885 618.579227)">기록</text>
+     </g>
+    </g>
+    <g id="xtick_8">
+     <g id="line2d_32"/>
+     <g id="text_42">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(754.416943 606.982391)">한 이탈을</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(746.98335 618.579227)">여러 번 기록</text>
+     </g>
+    </g>
+    <g id="xtick_9">
+     <g id="line2d_33"/>
+     <g id="text_43">
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(883.354189 606.982391)">이탈을</text>
+      <text style="font-size: 11px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(888.854189 618.675477)">놓침</text>
+     </g>
+    </g>
+   </g>
+   <g id="matplotlib.axis_8"/>
+   <g id="patch_28">
+    <path d="M 596.581074 594.087703
+L 960.12 594.087703
+" style="fill: none; stroke: #dddddd; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_44">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="633.761192" y="406.126412" transform="rotate(-0 633.761192 406.126412)">8.0</text>
+   </g>
+   <g id="text_45">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="755.264843" y="490.713164" transform="rotate(-0 755.264843 490.713164)">4.4</text>
+   </g>
+   <g id="text_46">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="876.768495" y="494.030292" transform="rotate(-0 876.768495 494.030292)">4.2</text>
+   </g>
+   <g id="text_47">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="679.932579" y="533.835822" transform="rotate(-0 679.932579 533.835822)">2.5</text>
+   </g>
+   <g id="text_48">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="801.436231" y="517.250185" transform="rotate(-0 801.436231 517.250185)">3.2</text>
+   </g>
+   <g id="text_49">
+    <text style="font-size: 11px; font-family: 'Malgun Gothic'; text-anchor: middle; fill: #191919" x="922.939883" y="555.397152" transform="rotate(-0 922.939883 555.397152)">1.6</text>
+   </g>
+   <g id="text_50">
+    <text style="font-weight: 700; font-size: 13px; font-family: 'Malgun Gothic'; text-anchor: start; fill: #191919" x="596.581074" y="344.316" transform="rotate(-0 596.581074 344.316)">3분 재생 시험의 사건 오류 (실제 이탈 11회)</text>
+   </g>
+   <g id="legend_2">
+    <g id="patch_29">
+     <path d="M 821.604375 373.856625
+L 841.604375 373.856625
+L 841.604375 366.856625
+L 821.604375 366.856625
+z
+" style="fill: #f47230"/>
+    </g>
+    <g id="text_51">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start" x="849.604375" y="373.856625" transform="rotate(-0 849.604375 373.856625)">기존</text>
+    </g>
+    <g id="patch_30">
+     <path d="M 889.604375 373.856625
+L 909.604375 373.856625
+L 909.604375 366.856625
+L 889.604375 366.856625
+z
+" style="fill: #257de0"/>
+    </g>
+    <g id="text_52">
+     <text style="font-size: 10px; font-family: 'Malgun Gothic'; text-anchor: start" x="917.604375" y="373.856625" transform="rotate(-0 917.604375 373.856625)">새 엔진</text>
+    </g>
+   </g>
+  </g>
+  <g id="text_53">
+   <text style="font-size: 9px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(9.72 647.679797)">MPIIFaceGaze 15명 37,565장, 참가자 독립 교차검증(평가 대상은 학습에서 제외). 오차 막대는 참가자 부트스트랩 95% 구간. 정지 사진 평가이며 실제 응시 행동의 정확도가 아님.</text>
+   <text style="font-size: 9px; font-family: 'Malgun Gothic'; fill: #666666" transform="translate(9.72 657.286242)">* 15° 이상은 표본이 적음. 오른쪽 아래는 사진을 이어 붙인 합성 시간표를 실제 서비스 경로에 재생한 결과.</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p02a0ff6a64">
+   <rect x="161.54" y="35.4" width="363.538926" height="237.771703"/>
+  </clipPath>
+  <clipPath id="pf7703779a6">
+   <rect x="596.581074" y="35.4" width="363.538926" height="237.771703"/>
+  </clipPath>
+  <clipPath id="p08575f126b">
+   <rect x="161.54" y="356.316" width="363.538926" height="237.771703"/>
+  </clipPath>
+  <clipPath id="p66baeef287">
+   <rect x="596.581074" y="356.316" width="363.538926" height="237.771703"/>
+  </clipPath>
+ </defs>
+</svg>

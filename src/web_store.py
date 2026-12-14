@@ -81,6 +81,26 @@ def report_number(value, divisor=1, decimals=None):
     return f"{number:.{decimals}f}" if decimals is not None else str(value)
 
 
+def gaze_engine_lines(engine):
+    """두 판정 방식의 결과를 나란히 적는다. 손상된 값은 report_number가 표시한다."""
+    if not isinstance(engine, dict) or not engine.get("available"):
+        return []
+    judge = "새 엔진" if engine.get("mode") == "enhanced" else "기존 방식"
+    lines = [f"  시선 엔진 비교 (판정: {judge})"]
+    for key, label in (("enhanced", "새 엔진"), ("legacy", "기존")):
+        result = engine.get(key)
+        gaze = result.get("gaze") if isinstance(result, dict) else None
+        if isinstance(gaze, dict):
+            lines.append(
+                f"    시선 이탈 {label}: {report_number(gaze.get('count', 0))}회 / "
+                f"{report_number(gaze.get('total_ms', 0), 1000, 1)}초"
+            )
+    coverage = engine.get("coverage")
+    if isinstance(coverage, (int, float)) and 0 <= coverage <= 1:
+        lines.append(f"    시선을 판정한 시간 비율: {coverage * 100:.1f}%")
+    return lines
+
+
 class WebStore:
     """서버 SQLite 저장소. 한 이벤트의 순번/체인 갱신을 같은 트랜잭션으로 처리한다."""
 
@@ -550,6 +570,7 @@ class WebStore:
                 lines.append(
                     f"    저속/표본 부족: {bool(auxiliary.get('low_sample_rate', True))}"
                 )
+                lines += gaze_engine_lines(auxiliary.get("gaze_engine"))
             verification = (
                 "통과"
                 if integrity["valid"]

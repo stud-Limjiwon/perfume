@@ -4,6 +4,11 @@ import argparse
 import os
 from pathlib import Path
 
+from config.gaze_settings import (
+    GAZE_ENGINE_ENV,
+    GAZE_ENGINE_MODES,
+    gaze_engine_mode,
+)
 from config.settings import FACE_LANDMARKER_MODEL
 
 
@@ -21,7 +26,16 @@ def main(argv=None) -> int:
     parser.add_argument(
         "--cloudflared-path", type=Path, help="별도로 설치한 cloudflared 실행 파일 경로"
     )
+    parser.add_argument(
+        "--gaze-engine",
+        choices=GAZE_ENGINE_MODES,
+        help="시선 판정 엔진: legacy(기존), shadow(기존 판정 + 새 엔진 비교, 기본), enhanced(새 엔진 판정)",
+    )
     args = parser.parse_args(argv)
+    try:
+        engine = gaze_engine_mode(args.gaze_engine)
+    except ValueError as exc:
+        parser.error(str(exc))
     if not 1 <= args.port <= 65535:
         parser.error("포트는 1~65535 사이의 숫자여야 합니다.")
     if args.share and (args.desktop or args.host != "127.0.0.1"):
@@ -42,6 +56,7 @@ def main(argv=None) -> int:
         parser.error(
             "외부 접속 서버는 PERFUME_SERVER_SECRET를 비밀 저장소에서 설정해야 합니다. docs/web_service.md를 참고하세요."
         )
+    os.environ[GAZE_ENGINE_ENV] = engine  # 연결마다 만들어지는 WebRuntime이 읽는다
     import uvicorn
     from src.landmarks import FaceLandmarkDetector
     from src.web_app import create_app
@@ -55,7 +70,8 @@ def main(argv=None) -> int:
 
         return run_shared(app, args.port, args.cloudflared_path)
     print(
-        f"온라인 시험 감독 시스템: http://{args.host}:{args.port} (Ctrl+C로 종료)",
+        f"온라인 시험 감독 시스템: http://{args.host}:{args.port} "
+        f"(시선 엔진: {engine}, Ctrl+C로 종료)",
         flush=True,
     )
     uvicorn.run(

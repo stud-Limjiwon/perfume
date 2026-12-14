@@ -1018,3 +1018,45 @@ progress {
     margin-right: 0;
   }
 }
+
+#gaze-engine {
+  margin-top: 1.25rem;
+}
+.state-strip {
+  display: flex;
+  gap: 2px;
+  height: 18px;
+  margin: 0.5rem 0;
+}
+.state-strip span {
+  flex: 1 1 0;
+  max-width: 14px;
+  border-radius: 2px;
+}
+.strip-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+.strip-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 0.35rem;
+  border-radius: 2px;
+}
+.state-on {
+  background: #356b58;
+}
+.state-off {
+  background: #d08a2e;
+}
+.state-closed {
+  background: #7d8fa9;
+}
+.state-uncertain {
+  background: repeating-linear-gradient(45deg, #b9bdb9 0 3px, #e6e8e5 3px 6px);
+}
+.state-missing {
+  background: #9c3d3d;
+}

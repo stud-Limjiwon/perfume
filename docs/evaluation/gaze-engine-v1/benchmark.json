@@ -1,0 +1,35 @@
+{
+ "processor": "Intel64 Family 6 Model 189 Stepping 1, GenuineIntel",
+ "python": "3.12.10",
+ "modes": [
+  {
+   "mode": "legacy",
+   "frames": 600,
+   "repeats": 3,
+   "wall_ms_median": 17.972500005271286,
+   "wall_ms_p95": 68.0433950081351,
+   "cpu_ms_per_frame": 19.895833333333332,
+   "peak_memory_mb": 133.30859375
+  },
+  {
+   "mode": "shadow",
+   "frames": 600,
+   "repeats": 3,
+   "wall_ms_median": 19.83104999817442,
+   "wall_ms_p95": 69.74673501536013,
+   "cpu_ms_per_frame": 27.161458333333332,
+   "engine_ms_median": 2.6979499962180853,
+   "peak_memory_mb": 135.05859375
+  },
+  {
+   "mode": "enhanced",
+   "frames": 600,
+   "repeats": 3,
+   "wall_ms_median": 20.398050008225255,
+   "wall_ms_p95": 66.53861498780314,
+   "cpu_ms_per_frame": 25.286458333333332,
+   "engine_ms_median": 2.6154500083066523,
+   "peak_memory_mb": 135.39453125
+  }
+ ]
+}
